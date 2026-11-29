@@ -33,7 +33,7 @@
 
     <!-- Card Body -->
     <div class="flex flex-col flex-1">
-        <span class="text-[11px] font-semibold text-blue-600 uppercase tracking-wider mb-1">
+        <span class="text-[11px] font-semibold text-blue-600 capitalize tracking-wider mb-1">
             {{ $product?->category?->name ?? 'Category' }}
         </span>
         <h3 class="text-sm font-medium text-slate-900 leading-snug mb-3 line-clamp-2 break-words" title="{{ $product?->name }}">

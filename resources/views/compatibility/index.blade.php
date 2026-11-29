@@ -109,7 +109,7 @@
                                    x-show="matches('{{ $brandSlug }}', @js($model->model_name))"
                                    class="group flex flex-col justify-between p-5 bg-white border border-[#e4e4e7] rounded-2xl shadow-sm hover:-translate-y-1 hover:border-[#2563EB]/40 hover:shadow-md transition-all duration-200">
                                     <div>
-                                        <span class="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                                        <span class="text-xs font-bold capitalize tracking-wider text-[#2563EB]">
                                             {{ $brandName }}
                                         </span>
                                         <h3 class="mt-1.5 font-['Kantumruy_Pro',sans-serif] text-lg font-semibold text-[#27272a] group-hover:text-[#2563EB] transition-colors">
