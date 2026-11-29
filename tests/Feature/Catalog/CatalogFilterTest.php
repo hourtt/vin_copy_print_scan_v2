@@ -67,6 +67,15 @@ class CatalogFilterTest extends TestCase
         $products = $response->viewData('products');
         $this->assertTrue($products->contains('id', $product1->id));
         $this->assertFalse($products->contains('id', $product2->id));
+
+        $multiResponse = $this->get(route('product-catalog.index', [
+            'categories' => [$this->category1->id, $this->category2->id],
+        ]));
+
+        $multiResponse->assertStatus(200);
+        $multiProducts = $multiResponse->viewData('products');
+        $this->assertTrue($multiProducts->contains('id', $product1->id));
+        $this->assertTrue($multiProducts->contains('id', $product2->id));
     }
 
     public function test_catalog_filters_by_price_range(): void

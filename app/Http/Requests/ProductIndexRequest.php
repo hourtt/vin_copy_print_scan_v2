@@ -33,6 +33,7 @@ class ProductIndexRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'id' => 'nullable|integer|min:1',
             'category_id' => 'nullable|integer|exists:categories,id',
             'category' => 'nullable|string|exists:categories,slug',
             'brand_id' => 'nullable|integer|exists:brands,id',

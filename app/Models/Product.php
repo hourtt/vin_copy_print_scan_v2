@@ -180,7 +180,7 @@ class Product extends Model
      */
     public function scopeFilter(Builder $query, array $filters): Builder
     {
-        // 1. Search with wildcard escaping
+        //  Search with wildcard escaping
         $query->when(
             $filters['search'] ?? null,
             function (Builder $q, string $search) {
@@ -188,6 +188,12 @@ class Product extends Model
 
                 return $q->whereLike('name', "%{$escaped}%", caseSensitive: false);
             }
+        );
+
+        // 1. Filter by product ID
+        $query->when(
+            !empty($filters['id']),
+            fn(Builder $q) => $q->whereKey((int) $filters['id'])
         );
 
         // 2. Category IDs array
