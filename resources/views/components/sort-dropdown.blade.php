@@ -21,19 +21,15 @@
     // Normalize options so both associative array ['key' => 'Label'] and list of objects [['value' => '...', 'label' => '...']] work seamlessly
     $normalizedOptions = [];
     foreach ($rawOptions as $key => $opt) {
-        if (is_array($opt) && array_key_exists('value', $opt)) {
-            $normalizedOptions[] = [
-                'value' => (string) $opt['value'],
-                'label' => (string) ($opt['label'] ?? $opt['value']),
-                'key'   => $opt['key'] ?? null,
-            ];
-        } else {
-            $normalizedOptions[] = [
-                'value' => (string) $key,
-                'label' => (string) $opt,
-                'key'   => null,
-            ];
-        }
+    $normalizedOptions[] = (is_array($opt) && array_key_exists('value',$opt)) ? [
+        'value' => (string) $opt['value'],
+        'label' => (string) ($opt['label'] ?? $opt['value']),
+        'key' => $opt['key'] ?? null,
+    ] :[
+        'value' => (string) $key,
+        'label' => (string) $opt,
+        'key' => null,
+    ];
     }
 
     $selectedVal = (string) ($selected ?? ($normalizedOptions[0]['value'] ?? ''));
