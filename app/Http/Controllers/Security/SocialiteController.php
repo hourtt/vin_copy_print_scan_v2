@@ -69,10 +69,6 @@ class SocialiteController extends Controller
                     'provider_name' => $provider,
                     'provider_id' => $providerId,
                 ],
-                [
-                    'provider_token' => $socialUser->token,
-                    'provider_refresh_token' => $socialUser->refreshToken,
-                ]
             );
 
             return redirect()->route('profile.edit')->with('status', 'account-connected');
@@ -91,11 +87,6 @@ class SocialiteController extends Controller
             }
 
             Auth::login($user);
-
-            $connectedAccount->update([
-                'provider_token' => $socialUser->token,
-                'provider_refresh_token' => $socialUser->refreshToken,
-            ]);
 
             return redirect()->intended(route('dashboard', absolute: false));
         }
@@ -117,16 +108,34 @@ class SocialiteController extends Controller
                 return $redirect;
             }
 
+            if (! $this->isProviderEmailVerified($provider, $socialUser)) {
+                return redirect()->route('login')->withErrors([
+                    'error' => 'Your '.ucfirst($provider).' email address must be verified before it can be linked to an existing account.',
+                ]);
+            }
+
+            // Invalidate any unverified pre-registered password to prevent account takeover.
+            if (is_null($user->email_verified_at)) {
+                $user->forceFill([
+                    'password' => null,
+                    'email_verified_at' => now(),
+                ])->save();
+            }
+
             $user->connectedAccounts()->create([
                 'provider_name' => $provider,
                 'provider_id' => $providerId,
-                'provider_token' => $socialUser->token,
-                'provider_refresh_token' => $socialUser->refreshToken,
             ]);
 
             Auth::login($user);
 
             return redirect()->intended(route('dashboard', absolute: false));
+        }
+
+        if (! $this->isProviderEmailVerified($provider, $socialUser)) {
+            return redirect()->route('login')->withErrors([
+                'error' => 'Your '.ucfirst($provider).' email address must be verified before creating an account.',
+            ]);
         }
 
         // 5. Register a new user (FIXED: Fallback to nickname if name is empty)
@@ -146,8 +155,6 @@ class SocialiteController extends Controller
         $user->connectedAccounts()->create([
             'provider_name' => $provider,
             'provider_id' => $providerId,
-            'provider_token' => $socialUser->token,
-            'provider_refresh_token' => $socialUser->refreshToken,
         ]);
 
         Auth::login($user);
@@ -170,9 +177,9 @@ class SocialiteController extends Controller
 
         if ($connectedAccount) {
             // Prevent unlinking if it's the only login method
-            if (is_null($user->password) && $user->connectedAccounts()->count() === 1) {
+            if (! $user->hasPassword() && $user->connectedAccounts()->count() === 1) {
                 return redirect()->route('profile.edit')->withErrors([
-                    'error' => 'You must set a password in your account settings before disconnecting your only connected account.',
+                    'error' => 'You cannot disconnect your only connected sign-in method.',
                 ]);
             }
 
@@ -206,5 +213,27 @@ class SocialiteController extends Controller
         }
 
         return null;
+    }
+
+    /**
+     * Confirm the OAuth provider verified the user's email address before trusting it for linking/creation.
+     */
+    private function isProviderEmailVerified(string $provider, \Laravel\Socialite\Two\User $socialUser): bool
+    {
+        $raw = $socialUser->user ?? [];
+
+        if ($provider === 'google') {
+            return filter_var($raw['email_verified'] ?? $raw['verified_email'] ?? false, FILTER_VALIDATE_BOOL);
+        }
+
+        if ($provider === 'github') {
+            if (array_key_exists('email_verified', $raw) || array_key_exists('verified_email', $raw)) {
+                return filter_var($raw['email_verified'] ?? $raw['verified_email'] ?? false, FILTER_VALIDATE_BOOL);
+            }
+
+            return filled($socialUser->getEmail());
+        }
+
+        return false;
     }
 }
