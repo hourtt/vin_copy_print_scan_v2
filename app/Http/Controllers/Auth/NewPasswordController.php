@@ -19,8 +19,12 @@ class NewPasswordController extends Controller
     /**
      * Display the password reset view.
      */
-    public function create(Request $request): View
+    public function create(Request $request): View|RedirectResponse
     {
+        if ($request->user() && ! $request->user()->hasPassword()) {
+            return redirect()->route('profile.edit');
+        }
+
         return view('components.auth.reset-password', ['request' => $request]);
     }
 
@@ -31,11 +35,21 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        abort_if($request->user() && ! $request->user()->hasPassword(), 403);
+
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
+
+        $existingUser = User::where('email', $request->input('email'))->first();
+
+        if ($existingUser && ! $existingUser->hasPassword()) {
+            throw ValidationException::withMessages([
+                'email' => [__('This account uses social sign-in and cannot reset a password.')],
+            ]);
+        }
 
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
@@ -43,6 +57,10 @@ class NewPasswordController extends Controller
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user) use ($request) {
+                if (! $user->hasPassword()) {
+                    return;
+                }
+
                 $user->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),

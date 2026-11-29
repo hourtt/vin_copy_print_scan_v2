@@ -176,7 +176,11 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
     {
         return $this->hasMany(ConnectedAccount::class);
     }
-
+    
+    public function hasPassword(): bool
+    {
+        return !is_null($this->password);
+    }
     /**
      * Send the password reset notification via background queue.
      */
@@ -184,4 +188,6 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
     {
         $this->notify(new QueuedResetPasswordNotification($token));
     }
+
+
 }

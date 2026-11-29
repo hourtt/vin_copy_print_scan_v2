@@ -48,4 +48,23 @@ class PasswordUpdateTest extends TestCase
             ->assertSessionHasErrorsIn('updatePassword', 'current_password')
             ->assertRedirect('/profile');
     }
+
+    public function test_social_only_user_cannot_update_password(): void
+    {
+        $socialUser = User::factory()->create([
+            'password' => null,
+        ]);
+
+        $response = $this
+            ->actingAs($socialUser)
+            ->from('/profile')
+            ->put('/password', [
+                'current_password' => 'anything',
+                'password' => 'new-password',
+                'password_confirmation' => 'new-password',
+            ]);
+
+        $response->assertForbidden();
+        $this->assertNull($socialUser->fresh()->password);
+    }
 }
