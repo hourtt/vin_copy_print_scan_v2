@@ -111,4 +111,60 @@ class ProfileTest extends TestCase
         $response->assertOk();
         $response->assertSee('My Inquiries');
     }
+
+    public function test_profile_page_shows_password_card_for_password_users_and_hides_it_for_social_only_users(): void
+    {
+        $passwordUser = User::factory()->create();
+        $socialUser = User::factory()->create(['password' => null]);
+
+        $passwordResponse = $this->actingAs($passwordUser)->get('/profile');
+        $passwordResponse->assertOk();
+        $passwordResponse->assertSee('Update Password');
+        $passwordResponse->assertSee('Current Password');
+        $passwordResponse->assertSee('Forgot your current password?');
+        $passwordResponse->assertSee(route('password.update'), false);
+
+        $socialResponse = $this->actingAs($socialUser)->get('/profile');
+        $socialResponse->assertOk();
+        $socialResponse->assertDontSee('Update Password');
+        $socialResponse->assertDontSee('Current Password');
+        $socialResponse->assertDontSee(route('password.update'), false);
+        $socialResponse->assertSee('confirm_email', false);
+    }
+
+    public function test_social_only_user_can_delete_account_with_email_confirmation(): void
+    {
+        $socialUser = User::factory()->create(['password' => null]);
+
+        $response = $this
+            ->actingAs($socialUser)
+            ->delete('/profile', [
+                'confirm_email' => $socialUser->email,
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/');
+
+        $this->assertGuest();
+        $this->assertNull($socialUser->fresh());
+    }
+
+    public function test_social_only_user_must_confirm_exact_email_to_delete_account(): void
+    {
+        $socialUser = User::factory()->create(['password' => null]);
+
+        $response = $this
+            ->actingAs($socialUser)
+            ->from('/profile')
+            ->delete('/profile', [
+                'confirm_email' => 'wrong@example.com',
+            ]);
+
+        $response
+            ->assertSessionHasErrorsIn('userDeletion', 'confirm_email')
+            ->assertRedirect('/profile');
+
+        $this->assertNotNull($socialUser->fresh());
+    }
 }

@@ -6,6 +6,10 @@
                 <x-profiles.header-avatar />
                 <x-profiles.activity-overview :recentInquiryCount="$recentInquiryCount ?? 0" />
                 <x-profiles.personal-info-card />
+                @if (auth()->user()?->hasPassword())
+                    <x-profiles.password-card />
+                @endif
+                <x-profiles.delete-account-card />
                 {{-- <x-profiles.security-integrations-card /> --}}
             </div>
         </main>
