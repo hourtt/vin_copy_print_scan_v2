@@ -30,4 +30,5 @@ RUN rm -rf bootstrap/cache/*.php bootstrap/cache/filament \
  && chmod -R 777 storage bootstrap/cache
 
 COPY Caddyfile /etc/caddy/Caddyfile
-CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
+
+CMD ["sh", "-c", "php artisan config:cache && php artisan route:cache && php artisan filament:optimize && frankenphp run --config /etc/caddy/Caddyfile"]
