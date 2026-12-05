@@ -17,6 +17,8 @@ COPY composer.json composer.lock ./
 RUN composer install --no-dev --no-scripts --prefer-dist --no-interaction
 
 COPY . .
+# prevent Laravel from using the Vite development server
+RUN rm -f /app/public/hot
 COPY --from=assets /app/public/build ./public/build
 
 RUN rm -rf bootstrap/cache/*.php bootstrap/cache/filament \
