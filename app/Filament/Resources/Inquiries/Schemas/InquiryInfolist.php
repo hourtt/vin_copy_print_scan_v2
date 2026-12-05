@@ -137,7 +137,7 @@ class InquiryInfolist
                                 ->square()
                                 ->imageHeight(112)
                                 ->imageWidth(112)
-                                ->defaultImageUrl(asset('storage/images/product-placeholder.svg'))
+                                ->defaultImageUrl(asset('images/product-placeholder.svg'))
                                 ->extraImgAttributes([
                                     'alt' => 'Product Image',
                                     'class' => 'w-[112px] h-[112px] min-w-[112px] min-h-[112px] max-w-[112px] max-h-[112px] object-cover rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 shrink-0',

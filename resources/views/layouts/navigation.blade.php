@@ -12,7 +12,7 @@
             <div class="flex-shrink-0">
                 <a href="{{ $homeRoute }}" class="flex items-center gap-2.5 group"
                     aria-label="Vin Copy Print Scan — Home">
-                    <img src="{{ asset('storage/images/logo-icon-only.webp') }}"
+                    <img src="{{ asset('images/logo-icon-only.webp') }}"
                         class="h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
                         alt="Vin Copy Print Scan logo" loading="lazy">
                 </a>

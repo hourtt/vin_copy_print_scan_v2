@@ -27,9 +27,10 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('vin_admin_print_scan_dashboard')
             ->login()
+            ->passwordReset()
             ->profile(EditProfile::class, isSimple: false)
             ->breadcrumbs(false)
-            ->brandLogo(asset('storage/images/logo-horizontal-layout.webp'))
+            ->brandLogo(asset('images/logo-horizontal-layout.webp'))
             ->brandLogoHeight('2.5rem')
             ->colors([
                 'primary' => Color::Amber,

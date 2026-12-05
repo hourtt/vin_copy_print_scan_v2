@@ -22,5 +22,6 @@ Route::middleware(['auth', 'customer'])->group(function () {
     Route::delete('/profile/image', [ImageController::class, 'destroy'])->name('image.destroy');
 });
 
+// If you want to find the admin route from filament, you can check on AdminPanelProvider.php file
 require __DIR__.'/catalog.php';
 require __DIR__.'/auth.php';
