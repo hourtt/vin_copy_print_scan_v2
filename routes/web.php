@@ -22,15 +22,6 @@ Route::middleware(['auth', 'customer'])->group(function () {
     Route::delete('/profile/image', [ImageController::class, 'destroy'])->name('image.destroy');
 });
 
-Route::get('/_debug-storage', function () {
-    return [
-        'env_region' => env('AWS_DEFAULT_REGION'),
-        'config_region' => config('filesystems.disks.supabase.region'),
-        'bucket' => config('filesystems.disks.supabase.bucket'),
-        'endpoint_set' => filled(config('filesystems.disks.supabase.endpoint')),
-        'config_cached' => app()->configurationIsCached(),
-    ];
-});
 // If you want to find the admin route from filament, you can check on AdminPanelProvider.php file
 require __DIR__.'/catalog.php';
 require __DIR__.'/auth.php';
