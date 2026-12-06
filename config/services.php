@@ -23,9 +23,9 @@ return [
     ],
 
     'ses' => [
-        'key' => env('SUPABASE_AWS_ACCESS_KEY_ID'),
-        'secret' => env('SUPABASE_AWS_SECRET_ACCESS_KEY'),
-        'region' => env('SUPABASE_AWS_DEFAULT_REGION', 'us-east-1'),
+        'key' => env('AWS_ACCESS_KEY_ID'),
+        'secret' => env('AWS_SECRET_ACCESS_KEY'),
+        'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
     'slack' => [
