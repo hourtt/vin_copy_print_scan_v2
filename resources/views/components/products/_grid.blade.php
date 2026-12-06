@@ -39,7 +39,7 @@
                     {{-- Image --}}
                     <div class="relative aspect-[4/3] bg-[#fafafa] flex items-center justify-center overflow-hidden border-b border-[#e4e4e7]">
                         @if ($product->image_url)
-                            <img src="{{ $product->image_url }}" alt="{{ $product?->name }}"
+                            <img src="{{ $product->image_url ?? asset('images/placeholder-product.jpg')}}" alt="{{ $product?->name }}"
                                 loading="lazy"
                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                         @else
