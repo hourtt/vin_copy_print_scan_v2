@@ -18,9 +18,9 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('logo')->nullable(); // path to brand logo image
             $table->timestamps();
-        });
+        }); 
     }
-
+    
     /**
      * Reverse the migrations.
      */

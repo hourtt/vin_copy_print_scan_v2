@@ -18,7 +18,7 @@ return new class extends Migration
         Schema::create('products', function (Blueprint $table) {
             $table->id();
             // Foreign key to categories table
-            $table->foreignId('category_id')->constrained('categories')->cascadeOnDelete();
+            $table->foreignId('category_id')->constrained('categories')->restrictOnDelete();
             // Foreign key to brands table (nullable — not all products may have a brand)
             $table->foreignId('brand_id')->nullable()->constrained('brands')->nullOnDelete();
             $table->string('name');
@@ -28,6 +28,7 @@ return new class extends Migration
             $table->decimal('discount_price', 10, 2)->nullable();
             $table->integer('stock')->default(0);
             $table->unsignedInteger('sales_count')->default(0)->index();
+            
             $table->string('image')->nullable();          // primary/thumbnail image path
             $table->json('specifications')->nullable();   // e.g. {"Print Speed":"30ppm","Connectivity":"WiFi"}
             $table->boolean('is_featured')->default(false);

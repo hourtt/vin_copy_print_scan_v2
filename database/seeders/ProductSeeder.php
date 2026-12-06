@@ -20,7 +20,7 @@ class ProductSeeder extends Seeder
      * - Step 2: `attachCompatibleModels()` links Toners/Inks to `printer_models`
      *           via the `product_compatible_models` pivot table.
      */
-    
+
     public function run(): void
     {
         $products = [
