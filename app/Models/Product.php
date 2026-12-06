@@ -302,7 +302,7 @@ class Product extends Model
 
     /**
      * Full public URL for the product image (or null when none uploaded).
-     * Always use $product->image_url in Blade, never asset($product->image).
+     * Always use $product->image_url in Blade, never asset($product->image). Since we already defined it here so we dont need to do it in blade
      */
     public function getImageUrlAttribute(): ?string
     {
@@ -311,7 +311,7 @@ class Product extends Model
         }
 
         /** @var FilesystemAdapter $disk */
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('supabase');
 
         return $disk->url($this->image);
     }

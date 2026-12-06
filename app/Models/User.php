@@ -18,7 +18,8 @@ use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
-
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Support\Facades\Storage;
 /**
  * @property int $id
  * @property string $first_name
@@ -98,29 +99,50 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
     protected function name(): Attribute
     {
         return Attribute::make(
-            get: fn () => trim("{$this->first_name} {$this->last_name}"),
+            get: fn() => trim("{$this->first_name} {$this->last_name}"),
         );
     }
 
     /**
      * Get avatar URL or SVG initial avatar if no image uploaded.
      */
-    protected function avatarUrl(): Attribute
+    protected function profileImageUrl(): Attribute
     {
         return Attribute::make(
-            get: function () {
-                if ($this->profile_image) {
-                    return str_starts_with($this->profile_image, 'http')
-                        ? $this->profile_image
-                        : asset("storage/{$this->profile_image}");
+            get: function (): string {
+                $path = $this->profile_image;
+
+                if ($path) {
+                    // Support existing full URLs
+                    if (
+                        str_starts_with($path, 'http://') ||
+                        str_starts_with($path, 'https://') ||
+                        str_starts_with($path, 'data:')
+                    ) {
+                        return $path;
+                    }
+                    // New images stored in Supabase
+                    /** @var FilesystemAdapter $disk */
+                    $disk = Storage::disk('supabase');
+                    return $disk->url($path);
                 }
 
-                $initial = strtoupper(substr(trim((string) $this->first_name) ?: 'C', 0, 1));
+                // Fallback avatar with the user's first initial
+                $initial = strtoupper(
+                    substr(
+                        trim((string) $this->first_name) ?: 'C',
+                        0,
+                        1
+                    )
+                );
+
                 $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">'
                     . '<circle cx="40" cy="40" r="40" fill="#305CDE"/>'
-                    . '<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif" font-size="34" font-weight="700" fill="#ffffff">'
+                    . '<text x="50%" y="54%" text-anchor="middle" dominant-baseline="middle" '
+                    . 'font-family="sans-serif" font-size="34" font-weight="700" fill="#ffffff">'
                     . htmlspecialchars($initial)
-                    . '</text></svg>';
+                    . '</text>'
+                    . '</svg>';
 
                 return 'data:image/svg+xml;base64,' . base64_encode($svg);
             },
@@ -132,7 +154,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
      */
     public function getFilamentAvatarUrl(): ?string
     {
-        return $this->avatar_url;
+        return $this->profile_image_url;
     }
 
     /**
@@ -148,7 +170,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->role === 'admin' && ! $this->is_banned;
+        return $this->role === 'admin' && !$this->is_banned;
     }
 
     /**
@@ -176,7 +198,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
     {
         return $this->hasMany(ConnectedAccount::class);
     }
-    
+
     public function hasPassword(): bool
     {
         return !is_null($this->password);

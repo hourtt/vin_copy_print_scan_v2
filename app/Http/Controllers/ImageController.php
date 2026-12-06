@@ -30,7 +30,7 @@ class ImageController extends Controller
         $user = Auth::user();
 
         if ($user->profile_image) {
-            Storage::disk('public')->delete($user->profile_image);
+            Storage::disk('supabase')->delete($user->profile_image);
             $user->update(['profile_image' => null]);
 
             return redirect()->back()->with('success', 'Profile image deleted successfully!');

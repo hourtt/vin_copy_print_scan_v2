@@ -9,6 +9,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class ProcessProfileImageJob implements ShouldQueue
 {
@@ -27,29 +28,31 @@ class ProcessProfileImageJob implements ShouldQueue
      */
     public function handle(): void
     {
+        $sourceDisk = Storage::disk('local');
+        $destinationDisk = Storage::disk('supabase');
         $user = User::find($this->userId);
-        if (! $user) {
-            Storage::disk('local')->delete($this->tempPath);
-
+        if (!$user) {
+            $sourceDisk->delete($this->tempPath);
             return;
         }
-
-        // Delete old profile image if exists
-        if ($user->profile_image) {
-            Storage::disk('public')->delete($user->profile_image);
+        if (!$sourceDisk->exists($this->tempPath)) {
+            return;
         }
-
-        $filename = 'images/profiles/'.basename($this->tempPath);
-
-        // Move the uploaded image to the public storage disk
-        if (Storage::disk('local')->exists($this->tempPath)) {
-            Storage::disk('public')->put(
-                $filename,
-                Storage::disk('local')->get($this->tempPath)
-            );
-
-            Storage::disk('local')->delete($this->tempPath);
-            $user->update(['profile_image' => $filename]);
+        $extension = pathinfo($this->tempPath, PATHINFO_EXTENSION);
+        $filename = 'profile-avatar/' . $user->id . '/' .
+            Str::uuid() .
+            ($extension ? '.' . $extension : '');
+        $destinationDisk->put(
+            $filename,
+            $sourceDisk->get($this->tempPath)
+        );
+        $oldAvatar = $user->profile_image;
+        $user->update([
+            'profile_image' => $filename,
+        ]);
+        if ($oldAvatar && $oldAvatar !== $filename) {
+            $destinationDisk->delete($oldAvatar);
         }
+        $sourceDisk->delete($this->tempPath);
     }
 }

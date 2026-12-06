@@ -16,7 +16,7 @@ class BrandsTable
         return $table
             ->columns([
                 ImageColumn::make('logo')
-                    ->disk('public')
+                    ->disk('supabase')
                     ->circular(),
                 TextColumn::make('name')
                     ->searchable()

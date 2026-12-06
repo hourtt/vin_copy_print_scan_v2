@@ -133,7 +133,8 @@ class InquiryInfolist
                         Group::make([
                             ImageEntry::make('product.image')
                                 ->hiddenLabel()
-                                ->disk('public')
+                                ->disk('supabase')
+
                                 ->square()
                                 ->imageHeight(112)
                                 ->imageWidth(112)

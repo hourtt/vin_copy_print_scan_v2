@@ -22,7 +22,7 @@ class EditProfile extends BaseEditProfile
                         FileUpload::make('profile_image')
                             ->label('Avatar')
                             ->inlineLabel(false)
-                            ->disk('public')
+                            ->disk('supabase')
                             ->directory('profile_images')
                             ->image()
                             ->avatar()

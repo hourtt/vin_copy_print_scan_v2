@@ -167,18 +167,18 @@ class AdminPanelTest extends TestCase
             'profile_image' => null,
         ]);
 
-        $this->assertStringStartsWith('data:image/svg+xml;base64,', $jenni->avatar_url);
-        $svgContent = base64_decode(substr($jenni->avatar_url, strlen('data:image/svg+xml;base64,')));
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $jenni->profile_image_url);
+        $svgContent = base64_decode(substr($jenni->profile_image_url, strlen('data:image/svg+xml;base64,')));
         $this->assertStringContainsString('J', $svgContent);
     }
 
-    public function test_customer_with_profile_image_returns_stored_avatar_url(): void
+    public function test_customer_with_profile_image_returns_stored_profile_image_url(): void
     {
         $uploaded = User::factory()->create([
             'first_name' => 'Alex',
             'profile_image' => 'profile_images/alex.jpg',
         ]);
 
-        $this->assertStringContainsString('profile_images/alex.jpg', $uploaded->avatar_url);
+        $this->assertStringContainsString('profile_images/alex.jpg', $uploaded->profile_image_url);
     }
 }

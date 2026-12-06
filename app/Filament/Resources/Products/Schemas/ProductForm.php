@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Models\Brand;
+use App\Models\Category;
 use App\Models\PrinterModel;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\KeyValue;
@@ -9,9 +11,10 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
-
+use Illuminate\Support\Str;
 class ProductForm
 {
     public static function configure(Schema $schema): Schema
@@ -22,12 +25,14 @@ class ProductForm
                     ->relationship('category', 'name')
                     ->searchable()
                     ->preload()
+                    ->live()
                     ->required(),
                 Select::make('brand_id')
                     ->relationship('brand', 'name')
                     ->searchable()
                     ->preload()
-                    ->nullable(),
+                    ->live()
+                    ->required(),
                 TextInput::make('name')
                     ->required(),
                 TextInput::make('slug')
@@ -57,10 +62,30 @@ class ProductForm
                     ->numeric()
                     ->default(0),
                 FileUpload::make('image')
+                    ->label('Product Image')
                     ->image()
-                    ->disk('public')
-                    ->directory('products')
-                    ->visibility('public'),
+                    ->disk('supabase')
+                    ->directory(function (Get $get): string {
+                        $categoryId = $get('category_id');
+                        $brandId = $get('brand_id');
+                        $categorySlug = $categoryId ? Category::whereKey($categoryId)->value('slug') : null;
+                        $brandSlug = $brandId ? Brand::whereKey($brandId)->value('slug') : null;
+                        if (!$categorySlug) {
+                            return 'uncategorized';
+                        }
+                        return $brandSlug
+                            ? Str::slug($categorySlug) . '/' . Str::slug($brandSlug)
+                            : Str::slug($categorySlug) . '/unbranded';
+                    })->maxSize(5120)
+                    ->acceptedFileTypes([
+                        'image/jpeg',
+                        'image/jpg',
+                        'image/png',
+                        'image/webp',
+                    ])
+                    ->helperText(
+                        'Images are stored using the category and brand folders.'
+                    ),
                 Select::make('compatibleModels')
                     ->relationship(
                         name: 'compatibleModels',

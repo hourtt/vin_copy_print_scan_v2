@@ -44,7 +44,7 @@ class ProductsTable
                     ->numeric()
                     ->sortable(),
                 ImageColumn::make('image')
-                    ->disk('public'),
+                    ->disk('supabase'),
                 IconColumn::make('is_featured')
                     ->boolean(),
                 TextColumn::make('created_at')

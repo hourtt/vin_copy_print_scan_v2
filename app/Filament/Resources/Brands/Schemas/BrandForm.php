@@ -5,7 +5,8 @@ namespace App\Filament\Resources\Brands\Schemas;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
-
+use Illuminate\Support\Str;
+use Filament\Schemas\Components\Utilities\Get;
 class BrandForm
 {
     public static function configure(Schema $schema): Schema
@@ -20,10 +21,25 @@ class BrandForm
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
                 FileUpload::make('logo')
+                    ->label('Brand logo')
                     ->image()
-                    ->disk('public')
-                    ->directory('brands')
-                    ->visibility('public'),
+                    ->disk('supabase')
+                    ->directory(function (Get $get): string {
+                        $slug = $get('slug');
+
+                        return 'brands/' . (
+                            $slug
+                            ? Str::slug($slug)
+                            : 'uncategorized'
+                        );
+                    })
+                    ->maxSize(5120)
+                    ->acceptedFileTypes([
+                        'image/jpeg',
+                        'image/png',
+                        'image/webp',
+                        'image/svg+xml',
+                    ]),
             ]);
     }
 }

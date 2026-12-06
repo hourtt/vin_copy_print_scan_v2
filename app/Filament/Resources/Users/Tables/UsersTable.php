@@ -36,11 +36,11 @@ class UsersTable
                     ->searchable()
                     ->placeholder('N/A')
                     ->alignCenter(),
-                ImageColumn::make('avatar')
+                ImageColumn::make('profile_image')
                     ->label('Avatar')
                     ->circular()
                     ->alignCenter()
-                    ->getStateUsing(fn (User $record): string => $record->avatar_url),
+                    ->getStateUsing(fn(User $record): string => $record->profile_image_url),
                 IconColumn::make('is_banned')
                     ->label('Banned')
                     ->boolean()

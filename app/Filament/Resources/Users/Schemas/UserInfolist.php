@@ -24,11 +24,11 @@ class UserInfolist
                     ->columnSpanFull()
                     ->schema([
                         Group::make([
-                            ImageEntry::make('avatar')
+                            ImageEntry::make('profile_image')
                                 ->hiddenLabel()
                                 ->circular()
                                 ->imageSize(84)
-                                ->getStateUsing(fn (User $record): string => $record->avatar_url)
+                                ->getStateUsing(fn(User $record): string => $record->profile_image_url)
                                 ->extraImgAttributes([
                                     'alt' => 'Customer Avatar',
                                     'class' => 'w-[84px] h-[84px] rounded-full object-cover shrink-0 ring-4 ring-amber-500/20 shadow-sm',
