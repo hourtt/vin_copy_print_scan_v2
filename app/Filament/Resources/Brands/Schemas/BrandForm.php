@@ -20,26 +20,26 @@ class BrandForm
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
-                FileUpload::make('logo')
-                    ->label('Brand logo')
-                    ->image()
-                    ->disk('supabase')
-                    ->directory(function (Get $get): string {
-                        $slug = $get('slug');
+            //     FileUpload::make('logo')
+            //         ->label('Brand logo')
+            //         ->image()
+            //         ->disk('supabase')
+            //         ->directory(function (Get $get): string {
+            //             $slug = $get('slug');
 
-                        return 'brands/' . (
-                            $slug
-                            ? Str::slug($slug)
-                            : 'uncategorized'
-                        );
-                    })
-                    ->maxSize(5120)
-                    ->acceptedFileTypes([
-                        'image/jpeg',
-                        'image/png',
-                        'image/webp',
-                        'image/svg+xml',
-                    ]),
+            //             return 'brands/' . (
+            //                 $slug
+            //                 ? Str::slug($slug)
+            //                 : 'uncategorized'
+            //             );
+            //         })
+            //         ->maxSize(5120)
+            //         ->acceptedFileTypes([
+            //             'image/jpeg',
+            //             'image/png',
+            //             'image/webp',
+            //             'image/svg+xml',
+            //         ]),
             ]);
     }
 }
