@@ -67,16 +67,16 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
      *
      * @return array<string, string>
      */
+    // Security-sensitive attributes (role, is_banned, email_verified_at) are
+    // intentionally NOT mass-assignable; set them via forceFill() or explicit
+    // assignment in authorized code paths only.
     protected $fillable = [
         'first_name',
         'last_name',
-        'role',
         'email',
         'phone_number',
         'password',
-        'is_banned',
         'profile_image',
-        'email_verified_at'
     ];
 
     protected $hidden = [
@@ -112,16 +112,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasName
             get: function (): string {
                 $path = $this->profile_image;
 
-                if ($path) {
-                    // Support existing full URLs
-                    if (
-                        str_starts_with($path, 'http://') ||
-                        str_starts_with($path, 'https://') ||
-                        str_starts_with($path, 'data:')
-                    ) {
-                        return $path;
-                    }
-                    // New images stored in Supabase
+                // Only storage keys are trusted here. Never pass through raw
+                // http(s)/data: URLs — a stored arbitrary URL would be rendered
+                // directly into <img> tags across the app (XSS/tracking risk).
+                if ($path && ! str_contains($path, '://') && ! str_starts_with($path, 'data:')) {
                     /** @var FilesystemAdapter $disk */
                     $disk = Storage::disk('supabase');
                     return $disk->url($path);

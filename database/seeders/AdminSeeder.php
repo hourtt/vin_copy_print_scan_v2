@@ -13,15 +13,14 @@ class AdminSeeder extends Seeder
     public function run(): void
     {
         // * Point the seeder to the Admin
-        User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL')],
-            [
-                'first_name' => env('ADMIN_NAME'),
-                'last_name' => env('ADMIN_LASTNAME'),
-                'email' => env('ADMIN_EMAIL'),
-                'password' => bcrypt(env('ADMIN_PASSWORD')),
-                'role' => 'admin',
-            ]
-        );
+        // role is not mass-assignable by design; forceFill is required here.
+        $user = User::firstOrNew(['email' => env('ADMIN_EMAIL')]);
+        $user->forceFill([
+            'first_name' => env('ADMIN_NAME'),
+            'last_name' => env('ADMIN_LASTNAME'),
+            'email' => env('ADMIN_EMAIL'),
+            'password' => bcrypt(env('ADMIN_PASSWORD')),
+            'role' => 'admin',
+        ])->save();
     }
 }

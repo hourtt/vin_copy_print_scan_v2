@@ -80,7 +80,8 @@ class UsersTable
                         ? "Are you sure you want to unban {$record->first_name} {$record->last_name}? They will be able to log in and use the website again."
                         : "Are you sure you want to ban {$record->first_name} {$record->last_name}? They will be immediately blocked and prevented from accessing the website.")
                     ->action(function (User $record): void {
-                        $record->update(['is_banned' => ! $record->is_banned]);
+                        // is_banned is not mass-assignable by design.
+                        $record->forceFill(['is_banned' => ! $record->is_banned])->save();
                     }),
             ])
             ->recordAction(null)

@@ -149,8 +149,10 @@ class SocialiteController extends Controller
             'last_name' => $lastName,
             'email' => $email,
             'password' => null,
-            'email_verified_at' => now(),
         ]);
+
+        // email_verified_at is not mass-assignable by design.
+        $user->forceFill(['email_verified_at' => now()])->save();
 
         $user->connectedAccounts()->create([
             'provider_name' => $provider,
