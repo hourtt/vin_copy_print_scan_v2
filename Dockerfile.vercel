@@ -29,7 +29,8 @@ RUN rm -rf bootstrap/cache/*.php bootstrap/cache/filament \
  && php artisan event:cache \
  && php artisan view:cache \
  && php artisan storage:link \
- && chmod -R 777 storage bootstrap/cache
+ && chmod -R 775 storage bootstrap/cache \
+ && find storage bootstrap/cache -type f -exec chmod 664 {} +
 
 COPY Caddyfile /etc/caddy/Caddyfile
 
