@@ -113,7 +113,8 @@
                             <svg class="w-5 h-5 flex-shrink-0 stroke-[#305CDE] stroke-[1.8]"
                                 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor" aria-hidden="true">
-                                {!! $contact['icon'] !!}
+                                {{-- Strip everything except <path> elements from the icon markup --}}
+                                {!! preg_replace('/<(?!\/?path\b)[^>]*>/i', '', $contact['icon']) !!}
                             </svg>
                             <div>
                                 <span class="block text-sm font-semibold text-[#1a1a2e]">{{ $contact['title'] }}</span>

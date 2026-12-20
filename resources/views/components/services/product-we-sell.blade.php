@@ -110,7 +110,7 @@
                     {{-- Content --}}
                     <div class="{{ $section['reverse'] ? 'lg:order-1 order-2' : '' }}">
                         <span class="text-xl tracking-[0.12em] uppercase text-[#305CDE] mb-3 block font-medium">{{ $section['subtitle'] }}</span>
-                        <h2 class="font-sans text-[clamp(1.35rem,2.5vw+0.5rem,2.25rem)] text-[#1a1a2e] tracking-normal leading-[1.65] mb-4 sm:mb-6">{!! $section['title'] !!}</h2>
+                        <h2 class="font-sans text-[clamp(1.35rem,2.5vw+0.5rem,2.25rem)] text-[#1a1a2e] tracking-normal leading-[1.65] mb-4 sm:mb-6">{!! nl2br(e($section['title'])) !!}</h2>
                         <p class="text-[#1a1a2e]/70 text-[clamp(0.875rem,1.1vw,1rem)] leading-[1.75] mb-6">{{ $section['desc'] }}</p>
                         <ul class="flex flex-col gap-3 mb-8">
                             @foreach ($section['items'] as $item)

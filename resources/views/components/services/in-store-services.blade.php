@@ -50,7 +50,8 @@
                     <div class="mb-6">
                         <div class="w-12 h-12 rounded-xl {{ $service['icon_bg'] }} flex items-center justify-center mb-5">
                             <svg class="w-6 h-6 {{ $service['icon_stroke'] }} stroke-[1.8]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                {!! $service['icon'] !!}
+                                {{-- Strip everything except <path> elements from the icon markup --}}
+                                {!! preg_replace('/<(?!\/?path\b)[^>]*>/i', '', $service['icon']) !!}
                             </svg>
                         </div>
                         <h3 class="font-sans text-[clamp(1.15rem,1.8vw+0.5rem,1.4rem)] font-bold text-[#1a1a2e] leading-[1.6] mb-3">{{ $service['title'] }}</h3>
