@@ -34,11 +34,12 @@ class BrandForm
                         );
                     })
                     ->maxSize(5120)
+                    // SVG is intentionally rejected: it can contain scripts/active
+                    // markup and is served from a public bucket (stored-XSS risk).
                     ->acceptedFileTypes([
                         'image/jpeg',
                         'image/png',
                         'image/webp',
-                        'image/svg+xml',
                         'image/jpg'
                     ]),
             ]);

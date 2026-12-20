@@ -20,7 +20,7 @@
                     <!-- Show Original or Thumbnail -->
                     <div x-show="!previewImage">
                         @if (Auth::user()->profile_image)
-                            <img src="{{ asset('storage/' . Auth::user()->profile_image) }}"
+                            <img src="{{ Auth::user()->profile_image_url }}"
                                 alt="{{ Auth::user()->first_name }}"
                                 class="w-16 h-16 md:w-20 md:h-20 rounded-full object-cover shadow-sm group-hover:opacity-75 transition">
                         @else
