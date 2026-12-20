@@ -9,6 +9,7 @@ Route::middleware(['auth', 'customer'])->group(function () {
 
     //  Inquiry (replaces cart/checkout for v2 catalog flow)
     Route::post('/inquire/{product}', [InquiryController::class, 'store'])
+        ->middleware('throttle:inquiry')
         ->name('inquire.store');
     Route::get('/profile/inquiries', [InquiryController::class, 'history'])
         ->name('profile.inquiries.index');
@@ -18,7 +19,9 @@ Route::middleware(['auth', 'customer'])->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/field/{field}', [ProfileController::class, 'updateField'])->name('profile.updateField');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::post('/profile/image', [ImageController::class, 'upload'])->name('image.upload');
+    Route::post('/profile/image', [ImageController::class, 'upload'])
+        ->middleware('throttle:image-upload')
+        ->name('image.upload');
     Route::delete('/profile/image', [ImageController::class, 'destroy'])->name('image.destroy');
 });
 

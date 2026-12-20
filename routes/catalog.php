@@ -5,7 +5,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Middleware\RedirectAdminFromHome;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(RedirectAdminFromHome::class)->group(function () {
+Route::middleware([RedirectAdminFromHome::class, 'throttle:catalog'])->group(function () {
     Route::get('/', [ProductController::class, 'index'])->name('dashboard');
     Route::get('/product-catalog', [ProductController::class, 'catalogIndex'])->name('product-catalog.index');
 
