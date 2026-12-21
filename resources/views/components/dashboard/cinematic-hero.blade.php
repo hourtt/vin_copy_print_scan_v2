@@ -61,10 +61,12 @@
                     class="absolute inset-0 m-auto rounded-full pointer-events-none w-[85%] aspect-square bg-[radial-gradient(circle,rgba(45,122,106,0.07)_0%,transparent_70%)] blur-[2px]">
                 </div>
                 {{-- The image — no card, no border, no shadow --}}
+                {{-- LCP candidate: eager + high priority, never lazy --}}
                 <img src="{{ asset("images/modern_printer_hero.webp") }}"
                     alt="Modern Canon printer on a clean desk"
+                    width="1024" height="1024"
                     class="relative w-full max-w-[520px] drop-shadow-none max-h-[68vh] object-contain mix-blend-multiply rounded-lg"
-                  loading="lazy">
+                    fetchpriority="high" decoding="async">
             </div>
         </div>
     </div>

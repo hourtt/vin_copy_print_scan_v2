@@ -40,7 +40,7 @@
                     <div class="relative aspect-[4/3] bg-[#fafafa] flex items-center justify-center overflow-hidden border-b border-[#e4e4e7]">
                         @if ($product->image_url)
                             <img src="{{ $product->image_url ?? asset('images/placeholder-product.jpg')}}" alt="{{ $product?->name }}"
-                                loading="lazy"
+                                loading="lazy" decoding="async" width="800" height="600"
                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                         @else
                             <span class="text-sm text-[#000000]">No image</span>
