@@ -24,6 +24,39 @@ Good examples:
 
 Forbidden: generic messages like "update files", "fix code", "changes", or messages without a prefix.
 
+## Write in plain, simple words
+
+The reader may not be a native English speaker or a senior developer. Use everyday programming words, not formal or academic ones. Short sentences. Say what changed in the code, not the theory behind it.
+
+Prefer simple words:
+
+| Instead of | Write |
+|---|---|
+| Consolidate | Merge / put together / use only one |
+| Prioritize | Load first / make it load faster |
+| Intrinsic dimensions | Image width and height |
+| Atomic cache writes | Cache in one step |
+| Bounded / unbounded queries | Limit the number of rows / load all rows |
+| Sanitize | Clean / escape |
+| Hardening | Make safer / protect |
+| Remediate | Fix |
+| Mitigate | Reduce / protect against |
+| Optimize | Speed up |
+| Leverage | Use |
+| Implement | Add |
+| Defer / deferral | Do later / delay |
+
+Real examples:
+
+- `[UPDATE] Load hero image first and add width and height to product images`
+- `[UPDATE] Upload profile image in small chunks instead of loading it all in memory`
+- `[UPDATE] Limit rows loaded for category search and stop search on every keystroke`
+- `[UPDATE] Load admin dropdown options only when the user searches`
+- `[ADD] Add small product list response for the API`
+- `[UPDATE] Stop carousel when it is off screen and use one font source`
+
+The message should still be accurate and specific — simple words, not vague words. "Fix stuff" is still bad.
+
 ## Workflow
 
 1. **Review before staging.** Run `git status` and `git diff` (and `git diff --stat`) to understand every pending change. Read anything unfamiliar enough that you can't write an accurate message for it.
