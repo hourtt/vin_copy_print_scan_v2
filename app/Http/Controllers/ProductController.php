@@ -58,7 +58,8 @@ class ProductController extends Controller
 
             return response()->json([
                 'html' => view('components.products._grid', $gridConfig)->render(),
-                'count' => $products->total(),
+                // Simple paginator has no total; report items on this page.
+                'count' => \count($products->items())
             ]);
         }
 

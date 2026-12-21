@@ -190,8 +190,12 @@ function initCategoryFilter() {
         searchInput.addEventListener("input", (e) => {
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
-                setParamAndUpdate("search", e.target.value.trim());
-            }, 300);
+                const term = e.target.value.trim();
+                // Skip backend round-trips for too-short queries: an empty
+                // search resets the list, 1-char terms match almost everything.
+                if (term !== "" && term.length < 2) return;
+                setParamAndUpdate("search", term);
+            }, 500);
         });
     }
 
