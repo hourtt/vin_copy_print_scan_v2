@@ -47,10 +47,19 @@ class PrinterController extends Controller
     /**
      * Return a single printer model with its brand
      * and the products compatible with it.
+     *
+     * Compatible products are capped to keep the response bounded.
      */
     public function show(string $id): PrinterResource
     {
-        $query = Printer::with('brand', 'compatibleProducts.brand', 'compatibleProducts.category');
+        $query = Printer::with([
+            'brand:id,name,slug',
+            'compatibleProducts' => fn ($q) => $q
+                ->select('id', 'category_id', 'brand_id', 'name', 'slug', 'price', 'discount_price', 'stock', 'image')
+                ->orderBy('category_id')->orderBy('name')->limit(100),
+            'compatibleProducts.brand:id,name,slug',
+            'compatibleProducts.category:id,name,slug',
+        ]);
 
         $printer = ctype_digit($id)
             ? $query->findOrFail((int) $id)
