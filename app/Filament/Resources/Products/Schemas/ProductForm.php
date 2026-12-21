@@ -24,13 +24,11 @@ class ProductForm
                 Select::make('category_id')
                     ->relationship('category', 'name')
                     ->searchable()
-                    ->preload()
                     ->live()
                     ->required(),
                 Select::make('brand_id')
                     ->relationship('brand', 'name')
                     ->searchable()
-                    ->preload()
                     ->live()
                     ->required(),
                 TextInput::make('name')
@@ -95,7 +93,6 @@ class ProductForm
                     ->getOptionLabelFromRecordUsing(fn (PrinterModel $record): string => $record->full_name ?: $record->model_name)
                     ->multiple()
                     ->searchable()
-                    ->preload()
                     ->label('Compatible Printer Models')
                     ->helperText('Link toners or ink cartridges to the printer models they fit.')
                     ->columnSpanFull(),

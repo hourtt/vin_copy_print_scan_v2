@@ -15,7 +15,6 @@ class PrinterModelForm
                 Select::make('brand_id')
                     ->relationship('brand', 'name')
                     ->searchable()
-                    ->preload()
                     ->required(),
                 TextInput::make('model_name')
                     ->label('Model Name')
@@ -29,7 +28,6 @@ class PrinterModelForm
                     ->relationship('compatibleProducts', 'name')
                     ->multiple()
                     ->searchable()
-                    ->preload()
                     ->label('Compatible Products (Toners & Inks)')
                     ->columnSpanFull(),
             ]);

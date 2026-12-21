@@ -37,7 +37,7 @@ class PrinterModelsTable
             ->filters([
                 SelectFilter::make('brand')
                     ->relationship('brand', 'name')
-                    ->preload(),
+                    ->searchable(),
             ])
             ->recordActions([
                 EditAction::make(),
