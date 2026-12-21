@@ -2,19 +2,18 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 
 <head>
+    @include("partials.fonts")
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>403 - Forbidden | {{ config('app.name', 'Vin Copy Print Scan') }}</title>
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet" />
 
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
-    <!-- Vite Assets -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <!-- Vite Assets (CSS only — this page uses no JavaScript) -->
+    @vite(['resources/css/app.css'])
 </head>
 
 <body
@@ -25,7 +24,8 @@
         <!-- Illustration Card -->
         <div class="relative w-full max-w-md sm:max-w-lg mb-8 overflow-hidden rounded-2xl shadow-xl shadow-slate-200/80 border border-slate-100 bg-white p-2">
             <img src="{{ asset('images/403-forbidden.jpg') }}" alt="403 Forbidden - Restricted Access"
-                class="w-full h-auto object-cover rounded-2xl select-none" loading="eager" />
+                width="1200" height="896"
+                class="w-full h-auto object-cover rounded-2xl select-none" loading="eager" decoding="async" />
         </div>
 
         <!-- Headings & Content -->
