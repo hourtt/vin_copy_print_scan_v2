@@ -8,12 +8,42 @@ document.addEventListener("alpine:init", () => {
         canScrollLeft: false,
         canScrollRight: true,
         autoplay: null,
+        intersectionObserver: null,
+        inView: false,
+
         init() {
             this.scrollContainer = this.$refs.track;
-            setTimeout(() => {
-                this.updateButtons();
-                this.startAutoplay();
-            }, 100);
+
+            const prefersReducedMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            ).matches;
+
+            if (!prefersReducedMotion && "IntersectionObserver" in window) {
+                // Only run autoplay while the carousel is actually visible.
+                this.intersectionObserver = new IntersectionObserver(
+                    (entries) => {
+                        this.inView = entries[0]?.isIntersecting ?? false;
+                        if (this.inView) {
+                            this.startAutoplay();
+                        } else {
+                            this.pauseAutoplay();
+                        }
+                    },
+                    { threshold: 0.3 },
+                );
+                this.intersectionObserver.observe(this.$root);
+            }
+
+            setTimeout(() => this.updateButtons(), 100);
+
+            this.$root.addEventListener("destroy", () => this.destroy());
+        },
+        destroy() {
+            this.pauseAutoplay();
+            if (this.intersectionObserver) {
+                this.intersectionObserver.disconnect();
+                this.intersectionObserver = null;
+            }
         },
         updateButtons() {
             if (!this.scrollContainer) return;
@@ -35,6 +65,7 @@ document.addEventListener("alpine:init", () => {
             setTimeout(() => this.updateButtons(), 350);
         },
         startAutoplay() {
+            if (this.autoplay) return; // already running
             this.autoplay = setInterval(() => {
                 if (!this.canScrollRight) {
                     this.scrollContainer.scrollTo({
@@ -49,9 +80,11 @@ document.addEventListener("alpine:init", () => {
         },
         pauseAutoplay() {
             clearInterval(this.autoplay);
+            this.autoplay = null;
         },
         resumeAutoplay() {
-            this.startAutoplay();
+            // Only resume when visible (manual hover/focus interaction).
+            if (this.inView !== false) this.startAutoplay();
         },
     }));
 });

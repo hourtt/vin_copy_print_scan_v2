@@ -1,5 +1,5 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap");
+/* Fonts are served from Bunny (see layouts) — a single provider avoids
+   duplicated render-blocking font requests. Kantumruy Pro + Inter via Bunny. */
 
 @tailwind base;
 @tailwind components;
