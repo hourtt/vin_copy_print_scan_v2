@@ -6,6 +6,7 @@ use App\Jobs\ProcessProfileImageJob;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Throwable;
 
 class ImageController extends Controller
 {
@@ -18,8 +19,17 @@ class ImageController extends Controller
         $user = Auth::user();
         $tempPath = $request->file('image')->store('temp/profiles', 'local');
 
-        // Process profile image asynchronously via queue
-        ProcessProfileImageJob::dispatchSync($user->id, $tempPath);
+        // NOTE: processed synchronously because the current deployment (Vercel
+        // container) has no queue worker. The job itself streams the file so
+        // memory use stays low. Switch to ProcessProfileImageJob::dispatch()
+        // once a worker is available in production.
+        try {
+            ProcessProfileImageJob::dispatchSync($user->id, $tempPath);
+        } catch (Throwable $e) {
+            // Never leave temp files behind on failure.
+            Storage::disk('local')->delete($tempPath);
+            throw $e;
+        }
 
         return redirect()->back()->with('success', 'Profile image uploaded and is being processed!');
     }

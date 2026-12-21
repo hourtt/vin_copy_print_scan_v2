@@ -10,6 +10,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Throwable;
 
 class ProcessProfileImageJob implements ShouldQueue
 {
@@ -42,10 +43,23 @@ class ProcessProfileImageJob implements ShouldQueue
         $filename = 'profile-avatar/' . $user->id . '/' .
             Str::uuid() .
             ($extension ? '.' . $extension : '');
-        $destinationDisk->put(
-            $filename,
-            $sourceDisk->get($this->tempPath)
-        );
+
+        // Stream the upload instead of buffering the whole file in memory. (meaning: not loading the entire file into memory at once, which can cause memory issues with large files. Instead, it reads the file in chunks and uploads them one by one. This is more memory-efficient and can be faster for large files.)
+
+        $stream = $sourceDisk->readStream($this->tempPath);
+        try {
+            $destinationDisk->writeStream($filename, $stream);
+        } catch (Throwable $e) {
+            // Upload failed: leave the old avatar intact and clean up temp file.
+            $sourceDisk->delete($this->tempPath);
+            report($e);
+            return;
+        } finally {
+            if (\is_resource($stream)) {
+                fclose($stream);
+            }
+        }
+
         $oldAvatar = $user->profile_image;
         $user->update([
             'profile_image' => $filename,
