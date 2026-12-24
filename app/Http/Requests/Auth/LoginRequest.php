@@ -57,7 +57,7 @@ class LoginRequest extends FormRequest
             RateLimiter::clear($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => 'Admin accounts cannot log in via the customer portal. Please use the private admin login portal.',
+                'email' => 'Invalid email or password',
             ]);
         }
 

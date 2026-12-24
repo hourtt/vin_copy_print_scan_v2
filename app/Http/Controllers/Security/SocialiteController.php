@@ -204,7 +204,7 @@ class SocialiteController extends Controller
 
         if ($user->role === 'admin') {
             return redirect()->route('login')->withErrors([
-                'email' => 'Admin accounts cannot log in via the customer portal. Please use the private admin login portal.',
+                'email' => 'Invalid email or password',
             ]);
         }
 
