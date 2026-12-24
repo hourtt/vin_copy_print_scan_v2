@@ -3,7 +3,7 @@
         @csrf
 
         <div class="grid grid-cols-2 gap-3">
-            {{-- Row 1: First Name & Last Name --}}
+            {{-- First Name & Last Name --}}
             <div>
                 <x-floating-input id="first_name" name="first_name" type="text" label="First Name" :value="old('first_name')"
                     required autofocus />
@@ -16,14 +16,14 @@
                 <x-input-error :messages="$errors->get('last_name')" class="mt-2" />
             </div>
 
-            {{-- Row 2: Email (full width) --}}
+            {{-- Email (full width) --}}
             <div class="col-span-2">
                 <x-floating-input id="email" name="email" type="email" label="Email" :value="old('email')" required
                     autocomplete="username" />
                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
 
-            {{-- Row 3: Password & Confirm Password --}}
+            {{-- Password & Confirm Password --}}
             <div>
                 <x-floating-input id="password" name="password" type="password" label="Password" required
                     autocomplete="new-password" />
@@ -37,7 +37,7 @@
             </div>
         </div>
 
-        {{-- Row 4: Remember Me --}}
+        {{-- Remember Me --}}
         <div class="block mt-4">
             <label for="remember_me" class="inline-flex items-center">
                 <input id="remember_me" type="checkbox"
@@ -46,18 +46,18 @@
             </label>
         </div>
 
-        {{-- Row 5: Register button --}}
+        {{-- Register button --}}
         <div class="mt-4">
             <x-primary-button class="w-full justify-center">
                 {{ __('Register') }}
             </x-primary-button>
         </div>
 
-        {{-- Row 6: Already registered link --}}
+        {{-- Already registered link --}}
         @if (Route::has('login'))
             <div class="mt-4 text-center text-sm text-gray-600 capitalize">
                 {{ __('Already registered?') }}
-                <a class="underline hover:text-blue-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2"
+                <a class="hover:text-blue-900 transition-colors rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 text-blue-600"
                     href="{{ route('login') }}">
                     {{ __('Sign in') }}
                 </a>
