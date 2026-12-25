@@ -68,10 +68,6 @@ class ProductSeeder extends Seeder
             }
 
             $slug = Str::slug($item['name']);
-            // // Ensure slug uniqueness
-            // $existingCount = Product::where('slug', 'like', $slug . '%')->count();
-            // $uniqueSlug = $existingCount > 0 ? $slug . '-' . ($existingCount + 1) : $slug;
-
             Product::firstOrCreate(
                 ['slug' => $slug],
                 [
