@@ -34,7 +34,11 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
-    
+
+    'google_maps' => [
+        'link' => env('GOOGLE_MAPS_LINK'),
+    ],
+
     'telegram' => [
         'owner_username' => ltrim((string) env('TELEGRAM_OWNER_USERNAME', ''), '@'),
     ],
