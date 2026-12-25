@@ -37,6 +37,7 @@ return [
 
     'google_maps' => [
         'link' => env('GOOGLE_MAPS_LINK'),
+        'embed_url' => env('GOOGLE_MAPS_EMBED_URL'),
     ],
 
     'telegram' => [
