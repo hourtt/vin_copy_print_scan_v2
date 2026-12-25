@@ -40,24 +40,13 @@
                     <ul class="flex flex-col gap-3 m-0 p-0 list-none">
                         @foreach ($categories as $category)
                             <li>
-                                @auth
-                                    <label class="flex items-center gap-3 cursor-pointer text-sm text-[#212529]">
-                                        <input type="checkbox" name="categories[]" value="{{ $category->id }}"
-                                            {{ is_array(request('categories')) && in_array($category->id, request('categories')) ? 'checked' : '' }}
-                                            onchange="document.getElementById('filter-form').submit();"
-                                            class="w-4 h-4 border border-[#dee2e6] rounded text-[#0056b3] cursor-pointer focus:ring-[#0056b3]">
-                                        {{ $category->name }}
-                                    </label>
-                                @else
-                                    <label
-                                        class="flex items-center gap-3 cursor-not-allowed text-sm text-[#6c757d] opacity-75">
-                                        <input type="checkbox" name="categories[]" value="{{ $category->id }}"
-                                            {{ is_array(request('categories')) && in_array($category->id, request('categories')) ? 'checked' : '' }}
-                                            onchange="document.getElementById('filter-form').submit();" disabled
-                                            class="w-4 h-4 border border-[#dee2e6] rounded text-[#0056b3] focus:ring-[#0056b3]">
-                                        {{ $category->name }}
-                                    </label>
-                                @endauth
+                                <label class="flex items-center gap-3 cursor-pointer text-sm text-[#212529]">
+                                    <input type="checkbox" name="categories[]" value="{{ $category->id }}"
+                                        {{ is_array(request('categories')) && in_array($category->id, request('categories')) ? 'checked' : '' }}
+                                        onchange="document.getElementById('filter-form').submit();"
+                                        class="w-4 h-4 border border-[#dee2e6] rounded text-[#0056b3] cursor-pointer focus:ring-[#0056b3]">
+                                    {{ $category->name }}
+                                </label>
                             </li>
                         @endforeach
                     </ul>
@@ -83,18 +72,10 @@
                                 class="w-full pl-6 pr-2 py-2 border border-[#dee2e6] rounded text-sm focus:border-[#0056b3] focus:ring-1 focus:ring-[#0056b3] outline-none transition-colors">
                         </div>
                     </div>
-                    @auth
-                        <button type="submit"
-                            class="w-full mt-4 py-2 px-4 bg-[#dee2e6]/50 hover:bg-[#dee2e6] border border-[#dee2e6] rounded text-sm font-medium transition-colors cursor-pointer text-[#212529]">
-                            Apply Price
-                        </button>
-                    @else
-                        <button type="submit"
-                            class="w-full mt-4 py-2 px-4 bg-[#dee2e6]/30 border border-[#dee2e6]/50 rounded text-sm font-medium text-[#6c757d] cursor-not-allowed"
-                            disabled>
-                            Sign in to Apply Price
-                        </button>
-                    @endauth
+                    <button type="submit"
+                        class="w-full mt-4 py-2 px-4 bg-[#dee2e6]/50 hover:bg-[#dee2e6] border border-[#dee2e6] rounded text-sm font-medium transition-colors cursor-pointer text-[#212529]">
+                        Apply Price
+                    </button>
                 </div>
 
                 <!-- Hidden sort field to keep sort state when filtering -->
@@ -125,20 +106,48 @@
 
             <!-- Product Grid Grouped by Category -->
             <div class="space-y-8">
-                @forelse($products->groupBy(function($item) { return $item->category->name ?? 'Uncategorized'; }) as $categoryName => $groupedProducts)
-                    <div>
-                        <h3 class="text-xl font-bold text-[#212529] mb-4">{{ $categoryName }}</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-                            @foreach ($groupedProducts as $product)
-                                @include('components.product-card-catalog', ['product' => $product])
-                            @endforeach
+                @php
+                    $selectedCategoryIds = collect((array) request('categories', []))
+                        ->map(fn ($id) => (int) $id);
+                    $productsByCategory = $products->getCollection()->groupBy('category_id');
+                @endphp
+
+                @if ($selectedCategoryIds->isNotEmpty())
+                    @foreach ($categories->whereIn('id', $selectedCategoryIds) as $category)
+                        <div>
+                            <h3 class="text-xl font-bold text-[#212529] mb-4">{{ $category->name }}</h3>
+
+                            @if ($productsByCategory->has($category->id))
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                                    @foreach ($productsByCategory->get($category->id) as $product)
+                                        @include('components.product-card-catalog', ['product' => $product])
+                                    @endforeach
+                                </div>
+                            @else
+                                <div class="text-center text-[#6c757d] {{ $selectedCategoryIds->count() === 1 ? 'px-8 pt-[10vh] pb-8' : 'p-8' }}">
+                                    No items or products available for this category
+                                </div>
+                            @endif
                         </div>
-                    </div>
-                @empty
+                    @endforeach
+                @elseif ($products->isNotEmpty())
+                    @foreach ($products->getCollection()->groupBy(function ($item) {
+                        return $item->category->name ?? 'Uncategorized';
+                    }) as $categoryName => $groupedProducts)
+                        <div>
+                            <h3 class="text-xl font-bold text-[#212529] mb-4">{{ $categoryName }}</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                                @foreach ($groupedProducts as $product)
+                                    @include('components.product-card-catalog', ['product' => $product])
+                                @endforeach
+                            </div>
+                        </div>
+                    @endforeach
+                @else
                     <div class="text-center p-12 text-[#6c757d] bg-white rounded-xl border border-[#dee2e6]">
                         No products found matching your criteria.
                     </div>
-                @endforelse
+                @endif
             </div>
 
         </main>
@@ -195,26 +204,14 @@
                     <div class="grid grid-cols-2 gap-3">
                         @foreach ($categories as $category)
                             <div class="relative">
-                                @auth
-                                    <input type="checkbox" name="categories[]" id="cat-mobile-{{ $category->id }}"
-                                        value="{{ $category->id }}"
-                                        {{ is_array(request('categories')) && in_array($category->id, request('categories')) ? 'checked' : '' }}
-                                        class="peer absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 border border-[#dee2e6] rounded text-[#0056b3] focus:ring-[#0056b3] bg-white z-10 cursor-pointer">
-                                    <label for="cat-mobile-{{ $category->id }}"
-                                        class="flex items-center w-full p-3 pl-11 text-sm font-medium text-[#6c757d] bg-white border border-[#dee2e6] rounded-xl cursor-pointer transition-colors peer-checked:border-[#0056b3] peer-checked:text-[#0056b3] peer-checked:bg-[#f8faff] hover:border-[#0056b3]">
-                                        <span class="truncate">{{ $category->name }}</span>
-                                    </label>
-                                @else
-                                    <input type="checkbox" name="categories[]" id="cat-mobile-{{ $category->id }}"
-                                        value="{{ $category->id }}"
-                                        {{ is_array(request('categories')) && in_array($category->id, request('categories')) ? 'checked' : '' }}
-                                        disabled
-                                        class="peer absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 border border-[#dee2e6] rounded text-[#0056b3] focus:ring-[#0056b3] bg-[#f8f9fa] z-10 cursor-not-allowed opacity-50">
-                                    <label for="cat-mobile-{{ $category->id }}"
-                                        class="flex items-center w-full p-3 pl-11 text-sm font-medium text-[#6c757d] bg-[#f8f9fa] border border-[#dee2e6] rounded-xl cursor-not-allowed opacity-75">
-                                        <span class="truncate">{{ $category->name }}</span>
-                                    </label>
-                                @endauth
+                                <input type="checkbox" name="categories[]" id="cat-mobile-{{ $category->id }}"
+                                    value="{{ $category->id }}"
+                                    {{ is_array(request('categories')) && in_array($category->id, request('categories')) ? 'checked' : '' }}
+                                    class="peer absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 border border-[#dee2e6] rounded text-[#0056b3] focus:ring-[#0056b3] bg-white z-10 cursor-pointer">
+                                <label for="cat-mobile-{{ $category->id }}"
+                                    class="flex items-center w-full p-3 pl-11 text-sm font-medium text-[#6c757d] bg-white border border-[#dee2e6] rounded-xl cursor-pointer transition-colors peer-checked:border-[#0056b3] peer-checked:text-[#0056b3] peer-checked:bg-[#f8faff] hover:border-[#0056b3]">
+                                    <span class="truncate">{{ $category->name }}</span>
+                                </label>
                             </div>
                         @endforeach
                     </div>
@@ -252,18 +249,10 @@
                 class="w-full py-3 px-4 bg-white hover:bg-[#f8f9fa] border border-[#dee2e6] rounded-lg text-sm font-medium transition-colors text-[#212529] text-center shadow-sm">
                 Clear All
             </button>
-            @auth
-                <button type="submit" form="mobile-filter-form"
-                    class="w-full py-3 px-4 bg-[#212529] hover:bg-[#343a40] rounded-lg text-sm font-medium transition-colors cursor-pointer text-white">
-                    Apply Filters
-                </button>
-            @else
-                <button type="submit"
-                    class="w-full mt-4 py-2 px-4 bg-[#dee2e6]/30 border border-[#dee2e6]/50 rounded text-sm font-medium text-[#6c757d] cursor-not-allowed"
-                    disabled>
-                    Sign in to Apply Price
-                </button>
-            @endauth
+            <button type="submit" form="mobile-filter-form"
+                class="w-full py-3 px-4 bg-[#212529] hover:bg-[#343a40] rounded-lg text-sm font-medium transition-colors cursor-pointer text-white">
+                Apply Filters
+            </button>
         </div>
     </div>
 
