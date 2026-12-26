@@ -66,11 +66,7 @@
                             <div class="flex-1 h-px bg-[#e4e4e7]"></div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6">
-                            @foreach ($products as $product)
-                                <x-product-card :product="$product" />
-                            @endforeach
-                        </div>
+                        @include('components.product-listing.product-grid', ['products' => $products])
                     </section>
                 @endforeach
             </div>

@@ -16,49 +16,47 @@
                 loading="lazy" decoding="async" width="800" height="600"
                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
         @else
-            <span class="text-sm text-[#000000]">No image</span>
+            <span class="text-xs sm:text-sm text-[#000000]">No image</span>
         @endif
 
         {{-- Stock badge --}}
-        <span class="absolute top-3 right-3 text-[0.65rem] font-semibold capitalize tracking-wide px-2 py-1 rounded-lg whitespace-nowrap {{ $stock['badgeBg'] ?? 'bg-gray-100 text-gray-800' }}">
+        <span class="absolute top-2 right-2 max-w-[48%] truncate text-[0.6rem] font-semibold capitalize tracking-wide px-1.5 py-1 rounded-lg whitespace-nowrap sm:top-3 sm:right-3 sm:max-w-none sm:text-[0.65rem] sm:px-2 {{ $stock['badgeBg'] ?? 'bg-gray-100 text-gray-800' }}">
             {{ $stock['label'] }}
         </span>
 
         @if ($showBadge)
-             <span class="absolute top-3 left-3 text-[0.70rem] font-semibold capitalize tracking-wide px-2 py-1 rounded-lg bg-blue-100 text-blue-900">
+             <span class="absolute top-2 left-2 max-w-[45%] truncate text-[0.6rem] font-semibold capitalize tracking-wide px-1.5 py-1 rounded-lg bg-blue-100 text-blue-900 sm:top-3 sm:left-3 sm:max-w-none sm:text-[0.70rem] sm:px-2">
                 {{ $showBadge }}
             </span>
         @endif
 
         @if ($isOnSale)
-            <span class="absolute {{ $showBadge ? 'bottom-3' : 'top-3' }} left-3 text-[0.65rem] font-bold uppercase tracking-wide px-2 py-1 rounded-lg bg-red-600 text-white">
+            <span class="absolute {{ $showBadge ? 'bottom-2 sm:bottom-3' : 'top-2 sm:top-3' }} left-2 text-[0.6rem] font-bold uppercase tracking-wide px-1.5 py-1 rounded-lg bg-red-600 text-white sm:left-3 sm:text-[0.65rem] sm:px-2">
                 Sale
             </span>
         @endif
     </div>
 
     {{-- Card Body --}}
-    <div class="flex flex-col flex-1 p-4 sm:p-5 gap-2">
-        <div class="text-xs font-bold capitalize tracking-wide text-[#3f3f46]">
+    <div class="flex flex-col flex-1 p-2.5 gap-1.5 sm:p-5 sm:gap-2">
+        <div class="text-[0.65rem] font-bold capitalize tracking-wide text-[#3f3f46] truncate sm:text-xs">
             {{ $product?->brand?->name ?? ($product?->category?->name ?? 'Product') }}
         </div>
-        <div class="font-['Kantumruy_Pro',serif] text-base sm:text-lg font-semibold text-[#27272a] leading-snug line-clamp-2"
+        <div class="font-['Kantumruy_Pro',serif] text-[0.8125rem] font-semibold text-[#27272a] leading-snug line-clamp-2 break-words sm:text-lg"
             title="{{ $product?->name }}">
             {{ $product?->name }}
         </div>
 
         {{-- Footer: Price + Action --}}
-        <div class="flex flex-row items-center justify-between mt-auto pt-3 border-t border-[#e4e4e7]">
-            <div>
-                <span class="text-lg sm:text-xl font-bold text-[#27272a]">${{ number_format($effectivePrice, 2) }}</span>
+        <div class="flex flex-col items-stretch gap-2 mt-auto pt-2.5 border-t border-[#e4e4e7] sm:flex-row sm:items-center sm:justify-between sm:gap-0 sm:pt-3">
+            <div class="min-w-0">
+                <span class="text-base font-bold text-[#27272a] sm:text-xl">${{ number_format($effectivePrice, 2) }}</span>
                 @if ($isOnSale)
-                    <span class="text-sm text-[#a1a1aa] line-through ml-1">${{ number_format($product->price, 2) }}</span>
+                    <span class="text-xs text-[#a1a1aa] line-through ml-1 sm:text-sm">${{ number_format($product->price, 2) }}</span>
                 @endif
             </div>
 
-            <a href="{{ route('products.show', $product) }}" class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 min-h-[36px] px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-[#2563EB] text-white hover:brightness-95 active:scale-95">
-                View Detail
-            </a>
+            @include('components.product-listing.view-detail-button', ['product' => $product, 'size' => 'md'])
         </div>
     </div>
 </article>

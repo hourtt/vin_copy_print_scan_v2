@@ -7,9 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Products Catalog | Vin Copy Print Scan</title>
-
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/catalog-load-more.js'])
 </head>
 
 <body class="bg-[#f8f9fa] text-[#212529] antialiased min-h-screen flex flex-col">
@@ -87,20 +85,34 @@
 
         <!-- Main Content Area -->
         <main class="flex-1 min-w-0 w-full">
+            @php
+                // Defaults keep this view usable as the category-page fallback,
+                // where the controller passes neither the filter flag nor counts.
+                $isFiltered = $isFiltered ?? false;
+                $categorySections = $categorySections ?? collect();
+                $categoryCounts = $categoryCounts ?? collect();
+                $priceRangeLabel = $priceRangeLabel ?? null;
+            @endphp
+
             <!-- Top Bar -->
             <div
                 class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-[#dee2e6]">
                 <div class="text-sm text-[#6c757d]">
-                    Showing {{ $products->firstItem() ?? 0 }}–{{ $products->lastItem() ?? 0 }} of
-                    {{ $products->total() }} products
+                    @if ($isFiltered)
+                        @php $matchTotal = $categoryCounts->sum('matches'); @endphp
+                        {{ $matchTotal }} {{ \Illuminate\Support\Str::plural('product', $matchTotal) }} found
+                    @else
+                        Showing {{ $products->firstItem() ?? 0 }}–{{ $products->lastItem() ?? 0 }} of
+                        {{ $products->total() }} products
+                    @endif
                 </div>
 
                 <x-sort-dropdown id="catalog-sort-select" :options="[
-                    'recommended' => 'Recommended',
-                    'newest' => 'Newest',
-                    'price_asc' => 'Price: Low → High',
-                    'price_desc' => 'Price: High → Low',
-                ]" :selected="request('sort', 'recommended')"
+        'recommended' => 'Recommended',
+        'newest' => 'Newest',
+        'price_asc' => 'Price: Low → High',
+        'price_desc' => 'Price: High → Low',
+    ]" :selected="request('sort', 'recommended')"
                     label="Sort catalog products" formId="filter-form" />
             </div>
 
@@ -108,39 +120,72 @@
             <div class="space-y-8">
                 @php
                     $selectedCategoryIds = collect((array) request('categories', []))
-                        ->map(fn ($id) => (int) $id);
-                    $productsByCategory = $products->getCollection()->groupBy('category_id');
+                        ->map(fn($id) => (int) $id);
+
+                    // Selected categories always get a section, even when empty,
+                    // so they can show their empty state. With another filter
+                    // active and no category selected, only categories that have
+                    // matches are rendered.
+                    $sectionCategoryIds = $selectedCategoryIds->isNotEmpty()
+                        ? $selectedCategoryIds
+                        : $categorySections->keys();
                 @endphp
 
-                @if ($selectedCategoryIds->isNotEmpty())
-                    @foreach ($categories->whereIn('id', $selectedCategoryIds) as $category)
-                        <div>
+                @if ($sectionCategoryIds->isNotEmpty())
+                    @foreach ($categories->whereIn('id', $sectionCategoryIds) as $category)
+                        @php
+                            // Counts come from the database, not from the loaded
+                            // results, so a category is only called empty when it
+                            // truly has no products.
+                            $counts = $categoryCounts->get($category->id, ['total' => 0, 'matches' => 0]);
+                            $section = $categorySections->get($category->id);
+                        @endphp
+                        <div data-category-section>
                             <h3 class="text-xl font-bold text-[#212529] mb-4">{{ $category->name }}</h3>
 
-                            @if ($productsByCategory->has($category->id))
-                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-                                    @foreach ($productsByCategory->get($category->id) as $product)
-                                        @include('components.product-card-catalog', ['product' => $product])
-                                    @endforeach
+                            @if ($section && $section['products']->isNotEmpty())
+                                @include('components.product-listing.product-grid', [
+                                    'products' => $section['products'],
+                                    'card' => 'components.product-card-catalog',
+                                    'gap' => 'catalog',
+                                    'gridAttributes' => 'data-category-grid',
+                                ])
+
+                                @if ($section['hasMore'])
+                                    <div class="mt-6 text-center">
+                                        <button type="button"
+                                            data-load-more="{{ route('product-catalog.more', $category) }}"
+                                            data-next-page="2"
+                                            data-per-page="{{ config('catalog.paging.per_page', 24) }}"
+                                            class="px-6 py-2.5 bg-white hover:bg-[#f8f9fa] border border-[#dee2e6] rounded-lg text-sm font-medium text-[#212529] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                                            Load more
+                                        </button>
+                                    </div>
+                                @endif
+                            @elseif ($counts['total'] === 0)
+                                <div class="text-center text-[#6c757d] {{ $sectionCategoryIds->count() === 1 ? 'px-8 pt-[10vh] pb-8' : 'p-8' }}">
+                                    No items or products available for this category.
+                                </div>
+                            @elseif ($priceRangeLabel !== null && $counts['matches'] === 0)
+                                <div class="text-center text-[#6c757d] {{ $sectionCategoryIds->count() === 1 ? 'px-8 pt-[10vh] pb-8' : 'p-8' }}">
+                                    No products found within the selected price range ({{ $priceRangeLabel }}).
                                 </div>
                             @else
-                                <div class="text-center text-[#6c757d] {{ $selectedCategoryIds->count() === 1 ? 'px-8 pt-[10vh] pb-8' : 'p-8' }}">
-                                    No items or products available for this category
+                                <div class="text-center text-[#6c757d] {{ $sectionCategoryIds->count() === 1 ? 'px-8 pt-[10vh] pb-8' : 'p-8' }}">
+                                    No products found matching your criteria.
                                 </div>
                             @endif
                         </div>
                     @endforeach
-                @elseif ($products->isNotEmpty())
-                    @foreach ($products->getCollection()->groupBy(function ($item) {
-                        return $item->category->name ?? 'Uncategorized';
-                    }) as $categoryName => $groupedProducts)
+                @elseif ($products && $products->isNotEmpty())
+                    @foreach ($products->getCollection()->groupBy(fn($item) => $item->category->name ?? 'Uncategorized') as $categoryName => $groupedProducts)
                         <div>
                             <h3 class="text-xl font-bold text-[#212529] mb-4">{{ $categoryName }}</h3>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-                                @foreach ($groupedProducts as $product)
-                                    @include('components.product-card-catalog', ['product' => $product])
-                                @endforeach
-                            </div>
+                            @include('components.product-listing.product-grid', [
+                                'products' => $groupedProducts,
+                                'card' => 'components.product-card-catalog',
+                                'gap' => 'catalog',
+                            ])
                         </div>
                     @endforeach
                 @else
@@ -149,112 +194,25 @@
                     </div>
                 @endif
             </div>
-
         </main>
     </div>
 
     <!-- PAGINATION -->
-    <div class="w-full flex items-center justify-center my-8 px-4">
-        <x-pagination :paginator="$products" />
-    </div>
+    @if (! $isFiltered && $products)
+        <div class="w-full flex items-center justify-center my-8 px-4">
+            <x-pagination :paginator="$products" />
+        </div>
+    @endif
 
     <div class="md:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
-        <button type="button"
-            onclick="document.getElementById('mobile-filter-sheet').classList.remove('translate-y-full'); document.getElementById('mobile-filter-overlay').classList.remove('opacity-0', 'pointer-events-none'); document.body.style.overflow = 'hidden';"
-            class="bg-[#212529] text-white px-6 py-3 rounded-full shadow-2xl font-medium flex items-center gap-2 border border-white/20">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
-                </path>
-            </svg>
-            Filters
-        </button>
+        @include('components.mobile.mobile-filter-button')
     </div>
 
     <!-- Mobile Filter Bottom Sheet Overlay -->
-    <div id="mobile-filter-overlay"
-        class="md:hidden fixed inset-0 bg-black/60 z-50 opacity-0 pointer-events-none transition-opacity duration-300"
-        onclick="document.getElementById('mobile-filter-sheet').classList.add('translate-y-full'); document.getElementById('mobile-filter-overlay').classList.add('opacity-0', 'pointer-events-none'); document.body.style.overflow = '';">
-    </div>
+    @include('components.mobile.mobile-filter-overlay')
 
     <!-- Mobile Filter Bottom Sheet -->
-    <div id="mobile-filter-sheet"
-        class="md:hidden fixed bottom-0 left-0 right-0 h-[75vh] bg-white z-50 rounded-t-3xl transform translate-y-full transition-transform duration-300 ease-in-out flex flex-col shadow-2xl border-t border-[#dee2e6]">
-        <!-- Drag Handle Indicator -->
-        <div class="absolute top-3 left-1/2 -translate-x-1/2 w-12 h-1.5 bg-[#dee2e6] rounded-full"></div>
-
-        <!-- Sheet Header -->
-        <div class="flex items-center justify-between px-6 py-4 border-b border-[#dee2e6] mt-4">
-            <h2 class="text-xl font-bold text-[#212529]">Filters</h2>
-            <button type="button" class="text-[#6c757d] hover:text-[#212529] transition-colors p-1"
-                onclick="document.getElementById('mobile-filter-sheet').classList.add('translate-y-full'); document.getElementById('mobile-filter-overlay').classList.add('opacity-0', 'pointer-events-none'); document.body.style.overflow = '';">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
-                    </path>
-                </svg>
-            </button>
-        </div>
-
-        <!-- Sheet Content -->
-        <div class="flex-1 overflow-y-auto px-6 py-6">
-            <form action="{{ route('product-catalog.index') }}" method="GET" id="mobile-filter-form">
-                <!-- Category Filter -->
-                <div class="mb-8">
-                    <div class="text-sm font-bold text-[#212529] mb-4">Category</div>
-                    <div class="grid grid-cols-2 gap-3">
-                        @foreach ($categories as $category)
-                            <div class="relative">
-                                <input type="checkbox" name="categories[]" id="cat-mobile-{{ $category->id }}"
-                                    value="{{ $category->id }}"
-                                    {{ is_array(request('categories')) && in_array($category->id, request('categories')) ? 'checked' : '' }}
-                                    class="peer absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 border border-[#dee2e6] rounded text-[#0056b3] focus:ring-[#0056b3] bg-white z-10 cursor-pointer">
-                                <label for="cat-mobile-{{ $category->id }}"
-                                    class="flex items-center w-full p-3 pl-11 text-sm font-medium text-[#6c757d] bg-white border border-[#dee2e6] rounded-xl cursor-pointer transition-colors peer-checked:border-[#0056b3] peer-checked:text-[#0056b3] peer-checked:bg-[#f8faff] hover:border-[#0056b3]">
-                                    <span class="truncate">{{ $category->name }}</span>
-                                </label>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <!-- Price Range Filter -->
-                <div class="mb-8">
-                    <div class="text-sm font-bold text-[#212529] mb-4">Price Range</div>
-                    <div class="flex items-center gap-4">
-                        <div class="relative flex-1">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6c757d] text-sm">$</span>
-                            <input type="number" name="min_price" id="filter-min-price" placeholder="Min"
-                                value="{{ request('min_price') }}" min="10" step="10"
-                                class="w-full pl-6 pr-2 py-2 border border-[#dee2e6] rounded text-sm focus:border-[#0056b3] focus:ring-1 focus:ring-[#0056b3] outline-none transition-colors">
-                        </div>
-                        <span class="text-[#6c757d] font-medium">-</span>
-                        <div class="relative flex-1">
-                            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6c757d] text-sm">$</span>
-                            <input type="number" name="max_price" id="filter-max-price" placeholder="Max"
-                                value="{{ request('max_price') }}" min="10" step="10"
-                                class="w-full pl-6 pr-2 py-2 border border-[#dee2e6] rounded text-sm focus:border-[#0056b3] focus:ring-1 focus:ring-[#0056b3] outline-none transition-colors">
-                        </div>
-                    </div>
-                </div>
-
-                @if (request()->has('sort'))
-                    <input type="hidden" name="sort" value="{{ request('sort') }}">
-                @endif
-            </form>
-        </div>
-
-        <!-- Fixed Action Area -->
-        <div class="px-6 py-4 border-t border-[#dee2e6] bg-white grid grid-cols-2 gap-4 pb-8">
-            <button type="button" onclick="window.location.href='{{ route('product-catalog.index') }}'"
-                class="w-full py-3 px-4 bg-white hover:bg-[#f8f9fa] border border-[#dee2e6] rounded-lg text-sm font-medium transition-colors text-[#212529] text-center shadow-sm">
-                Clear All
-            </button>
-            <button type="submit" form="mobile-filter-form"
-                class="w-full py-3 px-4 bg-[#212529] hover:bg-[#343a40] rounded-lg text-sm font-medium transition-colors cursor-pointer text-white">
-                Apply Filters
-            </button>
-        </div>
-    </div>
+    @include('components.mobile.mobile-filter-sheet')
 
     @include('layouts.footer')
 </body>

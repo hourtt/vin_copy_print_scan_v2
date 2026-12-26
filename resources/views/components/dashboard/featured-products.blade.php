@@ -11,7 +11,7 @@
             </div>
 
             {{-- Grid --}}
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="grid grid-cols-2 gap-3 sm:gap-6 md:grid-cols-2 lg:grid-cols-4">
                 @foreach ($featured as $product)
                     <x-product-card :product="$product" showBadge="Featured" />
                 @endforeach

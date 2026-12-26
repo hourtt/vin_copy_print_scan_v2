@@ -12,7 +12,7 @@
         </div>
 
         {{-- Grid --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-{{ $columns }} gap-5 lg:gap-6">
+        <div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-{{ $columns }}">
             @foreach ($products as $product)
                 <x-product-card :product="$product" />
             @endforeach

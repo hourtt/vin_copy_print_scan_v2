@@ -88,7 +88,7 @@ use App\Presenters\CategoryGridPresenter;
     </div>
 
     {{-- Main content --}}
-    <main class="max-w-[1280px] mx-auto px-6 pb-16">
+    <main class="max-w-[1280px] mx-auto px-4 sm:px-6 pb-16">
 
         <p class="text-sm text-[#71717a] mb-6" id="results-count">
             Showing <strong id="count-num">{{ $products->count() }}</strong> items
@@ -98,9 +98,9 @@ use App\Presenters\CategoryGridPresenter;
         <div class="relative min-h-[400px]" id="grid-container">
             {{-- Skeleton Loader (Hidden by default) --}}
             <div id="skeleton-grid" class="absolute inset-0 z-10 bg-white" style="display: none;">
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 lg:gap-6 animate-pulse">
+                <div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6 xl:grid-cols-4 animate-pulse">
                     @for ($i = 0; $i < 8; $i++)
-                        <div class="bg-gray-200 rounded-2xl h-[360px] w-full"></div>
+                        <div class="bg-gray-200 rounded-2xl h-[220px] sm:h-[360px] w-full"></div>
                     @endfor
                 </div>
             </div>
