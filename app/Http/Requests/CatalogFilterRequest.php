@@ -30,6 +30,8 @@ class CatalogFilterRequest extends FormRequest
             'min_price' => ['nullable', 'numeric', 'min:0'],
             'max_price' => ['nullable', 'numeric', 'min:0'],
             'printer_model_id' => ['nullable', 'integer', 'min:1'],
+            'page' => ['nullable', 'integer', 'min:1'],
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
             'sort' => ['nullable', 'string', Rule::in(ProductSort::acceptedValues())],
             'search' => ['nullable', 'string', 'max:100'],
             'cat' => ['nullable', function ($attribute, $value, $fail) {

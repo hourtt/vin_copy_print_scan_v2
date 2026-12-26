@@ -43,6 +43,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Catalog Paging
+    |--------------------------------------------------------------------------
+    |
+    | `per_page` is how many products each filtered category section renders
+    | before its "Load more" button fetches the next page, so a category is
+    | never split across catalog pages. `max_per_page` caps what a visitor can
+    | ask for through the "load more" endpoint.
+    |
+    */
+    'paging' => [
+        'per_page' => 24,
+        'max_per_page' => 48,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Category Grid Presentation Configs
     |--------------------------------------------------------------------------
     |

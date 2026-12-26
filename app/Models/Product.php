@@ -46,6 +46,7 @@ use Illuminate\Support\Str;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product onSale()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product popular()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product filter(array $filters)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Product withinPriceRange(?float $min, ?float $max)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product applySort(string|ProductSort|null $sort = null)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Product withDetailRelations()
  *
@@ -176,6 +177,26 @@ class Product extends Model
     }
 
     /**
+     * Constrain the query to the requested price range.
+     *
+     * Both bounds are optional and inclusive. Shared by the catalog filter and
+     * the empty-state counts so the two can never disagree on what "within the
+     * selected price range" means.
+     */
+    public function scopeWithinPriceRange(Builder $query, ?float $min, ?float $max): Builder
+    {
+        if ($min !== null) {
+            $query->where('price', '>=', $min);
+        }
+
+        if ($max !== null) {
+            $query->where('price', '<=', $max);
+        }
+
+        return $query;
+    }
+
+    /**
      * Comprehensive filter scope for catalog and category pages.
      */
     public function scopeFilter(Builder $query, array $filters): Builder
@@ -230,14 +251,13 @@ class Product extends Model
         );
 
         // 7. Price range
-        if (isset($filters['min_price']) && is_numeric($filters['min_price'])) {
-            $query->where('price', '>=', (float) $filters['min_price']);
-        }
-        if (isset($filters['max_price']) && is_numeric($filters['max_price'])) {
-            $query->where('price', '<=', (float) $filters['max_price']);
-        }
+        $this->scopeWithinPriceRange(
+            $query,
+            isset($filters['min_price']) && is_numeric($filters['min_price']) ? (float) $filters['min_price'] : null,
+            isset($filters['max_price']) && is_numeric($filters['max_price']) ? (float) $filters['max_price'] : null,
+        );
 
-        // 7. Sort
+        // 8. Sort
         $sort = $filters['sort'] ?? null;
         $this->scopeApplySort($query, $sort);
 

@@ -64,18 +64,32 @@ class CatalogFilterTest extends TestCase
         ]));
 
         $response->assertStatus(200);
-        $products = $response->viewData('products');
-        $this->assertTrue($products->contains('id', $product1->id));
-        $this->assertFalse($products->contains('id', $product2->id));
+        $response->assertSee('Printer Alfa');
+        $response->assertDontSee('Paper Beta');
+        $this->assertSectionIds($response, [$this->category1->id]);
 
         $multiResponse = $this->get(route('product-catalog.index', [
             'categories' => [$this->category1->id, $this->category2->id],
         ]));
 
         $multiResponse->assertStatus(200);
-        $multiProducts = $multiResponse->viewData('products');
-        $this->assertTrue($multiProducts->contains('id', $product1->id));
-        $this->assertTrue($multiProducts->contains('id', $product2->id));
+        $multiResponse->assertSee('Printer Alfa');
+        $multiResponse->assertSee('Paper Beta');
+        $this->assertSectionIds($multiResponse, [$this->category1->id, $this->category2->id]);
+    }
+
+    /**
+     * Assert the filtered catalog rendered a section for exactly these categories.
+     *
+     * @param  array<int, int>  $expected
+     */
+    private function assertSectionIds($response, array $expected): void
+    {
+        $sections = $response->viewData('categorySections');
+        $actual = $sections->keys()->sort()->values()->all();
+        sort($expected);
+
+        $this->assertSame($expected, $actual);
     }
 
     public function test_catalog_filters_by_price_range(): void
@@ -102,9 +116,14 @@ class CatalogFilterTest extends TestCase
         ]));
 
         $response->assertStatus(200);
-        $products = $response->viewData('products');
-        $this->assertTrue($products->contains('id', $expensive->id));
-        $this->assertFalse($products->contains('id', $cheap->id));
+        $response->assertSee('Expensive Product');
+        $response->assertDontSee('Cheap Product');
+
+        // A price filter without a category renders only the categories with matches.
+        $this->assertSectionIds($response, [$this->category1->id]);
+        $this->assertTrue(
+            $response->viewData('categorySections')->get($this->category1->id)['products']->contains('id', $expensive->id)
+        );
     }
 
     public function test_catalog_sorting_orders_correctly(): void
@@ -147,5 +166,273 @@ class CatalogFilterTest extends TestCase
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors(['categories']);
+    }
+
+    public function test_empty_category_keeps_the_generic_message(): void
+    {
+        // No products at all in this category.
+        $response = $this->get(route('product-catalog.index', [
+            'categories' => [$this->category1->id],
+            'min_price' => 10000,
+            'max_price' => 20000,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('No items or products available for this category');
+        $response->assertDontSee('No products found within the selected price range');
+    }
+
+    public function test_category_with_products_outside_price_range_shows_price_range_message(): void
+    {
+        Product::create([
+            'category_id' => $this->category1->id,
+            'name' => 'Budget Printer',
+            'slug' => 'budget-printer',
+            'price' => 120.00,
+            'stock' => 5,
+        ]);
+
+        $response = $this->get(route('product-catalog.index', [
+            'categories' => [$this->category1->id],
+            'min_price' => 10000,
+            'max_price' => 20000,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('No products found within the selected price range ($10,000–$20,000).', false);
+        $response->assertDontSee('No items or products available for this category');
+    }
+
+    public function test_products_inside_price_range_are_displayed(): void
+    {
+        $inRange = Product::create([
+            'category_id' => $this->category1->id,
+            'name' => 'Pro Printer',
+            'slug' => 'pro-printer',
+            'price' => 15000.00,
+            'stock' => 5,
+        ]);
+
+        $outOfRange = Product::create([
+            'category_id' => $this->category1->id,
+            'name' => 'Budget Printer',
+            'slug' => 'budget-printer',
+            'price' => 120.00,
+            'stock' => 5,
+        ]);
+
+        $response = $this->get(route('product-catalog.index', [
+            'categories' => [$this->category1->id],
+            'min_price' => 10000,
+            'max_price' => 20000,
+        ]));
+
+        $response->assertStatus(200);
+        $section = $response->viewData('categorySections')->get($this->category1->id);
+        $this->assertTrue($section['products']->contains('id', $inRange->id));
+        $this->assertFalse($section['products']->contains('id', $outOfRange->id));
+
+        $response->assertSee('Pro Printer');
+        $response->assertDontSee('Budget Printer');
+        $response->assertDontSee('No products found within the selected price range');
+    }
+
+    public function test_each_selected_category_gets_its_own_empty_state(): void
+    {
+        $emptyCategory = Category::firstOrCreate(['slug' => 'inks'], ['name' => 'Inks']);
+
+        // Printers: one product, outside the range.
+        Product::create([
+            'category_id' => $this->category1->id,
+            'name' => 'Budget Printer',
+            'slug' => 'budget-printer',
+            'price' => 120.00,
+            'stock' => 5,
+        ]);
+
+        // Paper: one product, inside the range.
+        Product::create([
+            'category_id' => $this->category2->id,
+            'name' => 'Premium Paper',
+            'slug' => 'premium-paper',
+            'price' => 15000.00,
+            'stock' => 5,
+        ]);
+
+        $response = $this->get(route('product-catalog.index', [
+            'categories' => [$this->category1->id, $this->category2->id, $emptyCategory->id],
+            'min_price' => 10000,
+            'max_price' => 20000,
+        ]));
+
+        $response->assertStatus(200);
+        $response->assertSee('No products found within the selected price range ($10,000–$20,000).', false);
+        $response->assertSee('No items or products available for this category');
+        $response->assertSee('Premium Paper');
+
+        $counts = $response->viewData('categoryCounts');
+        $this->assertSame(1, $counts[$this->category1->id]['total']);
+        $this->assertSame(0, $counts[$this->category1->id]['matches']);
+        $this->assertSame(1, $counts[$this->category2->id]['total']);
+        $this->assertSame(1, $counts[$this->category2->id]['matches']);
+        $this->assertArrayNotHasKey($emptyCategory->id, $counts);
+    }
+
+    public function test_filtered_categories_are_not_split_across_pages(): void
+    {
+        // Paper's only in-range product is created first, so "recommended"
+        // (newest first) would put it behind the printers if results were paged.
+        $paper = Product::create([
+            'category_id' => $this->category2->id,
+            'name' => 'Premium Paper',
+            'slug' => 'premium-paper',
+            'price' => 15000.00,
+            'stock' => 5,
+        ]);
+
+        for ($i = 1; $i <= 12; $i++) {
+            Product::create([
+                'category_id' => $this->category1->id,
+                'name' => "Printer {$i}",
+                'slug' => "printer-{$i}",
+                'price' => 15000.00,
+                'stock' => 5,
+            ]);
+        }
+
+        $query = [
+            'categories' => [$this->category1->id, $this->category2->id],
+            'min_price' => 10000,
+            'max_price' => 20000,
+        ];
+
+        $response = $this->get(route('product-catalog.index', $query + ['page' => 1]));
+
+        $response->assertStatus(200);
+        $response->assertSee('Premium Paper');
+        $response->assertSee('Printer 12');
+        $response->assertDontSee('No items or products available for this category');
+        $response->assertDontSee('No products found within the selected price range');
+        $response->assertDontSee('available on other pages');
+
+        $sections = $response->viewData('categorySections');
+        $this->assertCount(12, $sections->get($this->category1->id)['products']);
+        $this->assertFalse($sections->get($this->category1->id)['hasMore']);
+        $this->assertTrue($sections->get($this->category2->id)['products']->contains('id', $paper->id));
+
+        // A stale page parameter must not hide matches either.
+        $pageTwo = $this->get(route('product-catalog.index', $query + ['page' => 2]));
+
+        $pageTwo->assertStatus(200);
+        $pageTwo->assertSee('Premium Paper');
+        $pageTwo->assertSee('Printer 12');
+    }
+
+    public function test_category_section_loads_more_pages_on_demand(): void
+    {
+        for ($i = 1; $i <= 5; $i++) {
+            Product::create([
+                'category_id' => $this->category1->id,
+                'name' => "Printer {$i}",
+                'slug' => "printer-{$i}",
+                'price' => 100.00,
+                'stock' => 5,
+            ]);
+        }
+
+        $query = ['categories' => [$this->category1->id], 'per_page' => 2];
+
+        $index = $this->get(route('product-catalog.index', $query));
+        $index->assertStatus(200);
+        $index->assertSee('Load more');
+        $index->assertSee('Printer 5');
+        $index->assertDontSee('Printer 3');
+
+        $section = $index->viewData('categorySections')->get($this->category1->id);
+        $this->assertCount(2, $section['products']);
+        $this->assertTrue($section['hasMore']);
+
+        $pageTwo = $this->getJson(route('product-catalog.more', $this->category1) + $query);
+        $pageTwo->assertStatus(200);
+        $pageTwo->assertJson(['count' => 2, 'hasMore' => true]);
+        $pageTwo->assertSee('Printer 3');
+
+        $pageThree = $this->getJson(route('product-catalog.more', $this->category1) + ['page' => 3] + $query);
+        $pageThree->assertStatus(200);
+        $pageThree->assertJson(['count' => 1, 'hasMore' => false]);
+        $pageThree->assertSee('Printer 1');
+    }
+
+    public function test_load_more_keeps_the_active_price_filter(): void
+    {
+        Product::create([
+            'category_id' => $this->category1->id,
+            'name' => 'Pro Printer',
+            'slug' => 'pro-printer',
+            'price' => 15000.00,
+            'stock' => 5,
+        ]);
+
+        Product::create([
+            'category_id' => $this->category1->id,
+            'name' => 'Budget Printer',
+            'slug' => 'budget-printer',
+            'price' => 120.00,
+            'stock' => 5,
+        ]);
+
+        $response = $this->getJson(route('product-catalog.more', $this->category1) + [
+            'categories' => [$this->category1->id],
+            'min_price' => 10000,
+            'max_price' => 20000,
+            'page' => 1,
+        ]);
+
+        $response->assertStatus(200);
+        $response->assertSee('Pro Printer');
+        $response->assertDontSee('Budget Printer');
+    }
+
+    public function test_load_more_rejects_a_category_outside_the_filter(): void
+    {
+        Product::create([
+            'category_id' => $this->category1->id,
+            'name' => 'Printer Alfa',
+            'slug' => 'printer-alfa',
+            'price' => 100.00,
+            'stock' => 5,
+        ]);
+
+        $response = $this->getJson(route('product-catalog.more', $this->category2) + [
+            'categories' => [$this->category1->id],
+            'page' => 2,
+        ]);
+
+        $response->assertStatus(404);
+    }
+
+    public function test_price_range_label_covers_partial_ranges(): void
+    {
+        Product::create([
+            'category_id' => $this->category1->id,
+            'name' => 'Budget Printer',
+            'slug' => 'budget-printer',
+            'price' => 120.00,
+            'stock' => 5,
+        ]);
+
+        $minOnly = $this->get(route('product-catalog.index', [
+            'categories' => [$this->category1->id],
+            'min_price' => 10000,
+        ]));
+
+        $minOnly->assertSee('No products found within the selected price range ($10,000+).', false);
+
+        $maxOnly = $this->get(route('product-catalog.index', [
+            'categories' => [$this->category1->id],
+            'max_price' => 100,
+        ]));
+
+        $maxOnly->assertSee('No products found within the selected price range (up to $100).', false);
     }
 }

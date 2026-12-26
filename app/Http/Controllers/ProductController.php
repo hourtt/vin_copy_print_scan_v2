@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CatalogFilterRequest;
+use App\Models\Category;
 use App\Models\Product;
 use App\Presenters\CategoryGridPresenter;
 use App\Services\BreadcrumbTrail;
@@ -38,10 +39,93 @@ class ProductController extends Controller
     public function catalogIndex(CatalogFilterRequest $request): View
     {
         $items = $this->breadcrumbTrail->resolveForCatalog();
-        $products = $this->catalogService->paginateCatalog($request->filters());
+        $filters = $request->filters();
         $categories = $this->catalogService->sidebarCategories();
 
-        return view('products-catalog.index', compact('products', 'categories', 'items'));
+        // With filters applied each category renders its own capped section, so
+        // a category's products are never split across pages. The unfiltered
+        // catalog keeps its paginated view.
+        $isFiltered = $this->catalogService->hasActiveFilters($filters);
+        $products = $isFiltered ? null : $this->catalogService->paginateCatalog($filters);
+
+        // Per-category totals and filter matches, so each category section can
+        // distinguish "empty category" from "nothing in this price range".
+        $categoryCounts = $this->catalogService->categoryProductCounts($filters);
+        $priceRangeLabel = $this->catalogService->priceRangeLabel($filters);
+
+        $categorySections = $isFiltered
+            ? $this->catalogService->firstCategoryPages(
+                $filters,
+                $this->sectionCategoryIds($filters),
+                (int) config('catalog.paging.per_page', 24),
+                $filters['categories']
+            )
+            : collect();
+
+        return view('products-catalog.index', compact(
+            'products',
+            'categories',
+            'items',
+            'isFiltered',
+            'categorySections',
+            'categoryCounts',
+            'priceRangeLabel'
+        ));
+    }
+
+    /**
+     * Fetch the next page of one category section on the filtered catalog.
+     */
+    public function catalogMore(CatalogFilterRequest $request, Category $category): JsonResponse
+    {
+        $filters = $request->filters();
+        $validated = $request->validated();
+        $page = max(1, (int) ($validated['page'] ?? 1));
+        $perPage = min(
+            (int) config('catalog.paging.max_per_page', 48),
+            max(1, (int) ($validated['per_page'] ?? config('catalog.paging.per_page', 24)))
+        );
+
+        // Only the categories the catalog renders for these filters can be
+        // paged, so a hand-made URL cannot page an unselected category.
+        if (! in_array($category->id, $this->sectionCategoryIds($filters), true)) {
+            abort(404);
+        }
+
+        $result = $this->catalogService->catalogCategoryPage(
+            $filters,
+            $category->id,
+            $page,
+            $perPage,
+            $filters['categories']
+        );
+
+        return response()->json([
+            // Cards only: the section's grid container already exists on the page.
+            'html' => view('components.product-listing.product-grid-cards', [
+                'products' => $result['products'],
+                'card' => 'components.product-card-catalog',
+            ])->render(),
+            'count' => $result['products']->count(),
+            'hasMore' => $result['hasMore'],
+        ]);
+    }
+
+    /**
+     * Categories the filtered catalog renders a section for.
+     *
+     * Selected categories always get a section, even when empty, so they can
+     * show their empty state. When no category was selected, only categories
+     * with matches are rendered.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<int, int>
+     */
+    private function sectionCategoryIds(array $filters): array
+    {
+        return $filters['categories'] !== []
+            ? $filters['categories']
+            : $this->catalogService->matchingCategoryIds($filters);
     }
 
     /**
