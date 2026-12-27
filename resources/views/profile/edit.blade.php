@@ -10,7 +10,6 @@
                     <x-profiles.password-card />
                 @endif
                 <x-profiles.delete-account-card />
-                {{-- <x-profiles.security-integrations-card /> --}}
             </div>
         </main>
     </div>
