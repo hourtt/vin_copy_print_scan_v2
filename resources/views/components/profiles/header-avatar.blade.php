@@ -1,14 +1,4 @@
 <div x-data="{ previewImage: null }" class="w-full mb-10">
-    @if ($errors->any())
-        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4">
-            <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-    @endif
-
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <!-- Avatar and Form -->
         <form action="{{ route('image.upload') }}" method="POST" enctype="multipart/form-data"

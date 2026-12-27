@@ -1,3 +1,33 @@
+document.addEventListener("DOMContentLoaded", () => {
+    const form = document.querySelector("[data-profile-form]");
+    const phoneInput = form?.querySelector('[name="phone_number"]');
+    const phoneError = form?.querySelector("[data-phone-error]");
+
+    if (form && phoneInput && phoneError) {
+        form.addEventListener("submit", (event) => {
+            const compact = phoneInput.value.trim().replace(/[\\s-]+/g, "");
+            const normalized = compact.startsWith("0")
+                ? `+855${compact.slice(1)}`
+                : compact.startsWith("855")
+                  ? `+${compact}`
+                  : compact;
+
+            if (normalized && !/^\\+855[1-9]\\d{7,8}$/.test(normalized)) {
+                event.preventDefault();
+                phoneError.textContent = "Please enter a valid Cambodian phone number (for example, 012 345 678).";
+                phoneError.hidden = false;
+                phoneInput.classList.add("border-red-500", "focus:ring-red-500", "focus:border-red-500");
+                phoneInput.focus();
+            }
+        });
+
+        phoneInput.addEventListener("input", () => {
+            phoneError.hidden = true;
+            phoneInput.classList.remove("border-red-500");
+        });
+    }
+});
+
 window.ieOpen = function (field) {
     const row = document.querySelector(`[data-inline-field="${field}"]`);
     if (!row) return;

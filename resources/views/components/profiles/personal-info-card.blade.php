@@ -1,4 +1,4 @@
-<div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-8 overflow-hidden">
+<div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-8 overflow-hidden" data-profile-info-card>
     <h3 class="px-6 py-4 border-b border-gray-200 text-lg font-semibold text-gray-900 bg-gray-50/50">
         Personal Information</h3>
 
@@ -95,7 +95,7 @@
         {{-- Editor slot: hidden by default --}}
         <div class="flex-1 ie-editor w-full" id="ie-editor-email" style="display:none;">
             <form method="POST" action="{{ route('profile.update') }}" class="flex flex-col gap-4 w-full"
-                data-field="email">
+                data-field="email" data-profile-form>
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="inline_field" value="email">
@@ -127,6 +127,7 @@
                             value="{{ old('phone_number', \App\Support\CambodianPhoneNumber::format(Auth::user()->phone_number)) }}"
                             autocomplete="tel" inputmode="tel" placeholder="012 345 678">
                         <p class="text-xs text-gray-500">Optional. Cambodian numbers only (+855).</p>
+                        <p data-phone-error class="text-xs text-red-500 mt-1" hidden></p>
                         @error('phone_number')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror
