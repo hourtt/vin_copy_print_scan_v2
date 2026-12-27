@@ -35,10 +35,18 @@
             {{ $slot }}
         </main>
     </div>
-    
+
     <x-phone-number-prompt />
-    
+
     @stack('scripts')
+    {{-- Vercel analytics --}}
+    @production
+        <script>
+            window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+        </script>
+        <script defer src="/_vercel/insights/script.js"></script>
+    @endproduction
+
 </body>
 
 </html>

@@ -1,5 +1,8 @@
 import Alpine from "alpinejs";
+// Vercel analytics
+import { inject } from '@vercel/analytics';
 
+inject();
 window.Alpine = Alpine;
 
 document.addEventListener("alpine:init", () => {
