@@ -45,6 +45,42 @@ class ProfileTest extends TestCase
         $this->assertNull($user->email_verified_at);
     }
 
+    public function test_profile_phone_number_accepts_local_cambodian_format_and_stores_canonical_value(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->patch('/profile', ['phone_number' => '012 345 678'])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $this->assertSame('+85512345678', $user->refresh()->phone_number);
+    }
+
+    public function test_profile_phone_number_rejects_invalid_numbers(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->from('/profile')
+            ->patch('/profile', ['phone_number' => '000 123 456'])
+            ->assertSessionHasErrors(['phone_number']);
+
+        $this->assertNull($user->refresh()->phone_number);
+    }
+
+    public function test_profile_phone_number_can_be_empty(): void
+    {
+        $user = User::factory()->create(['phone_number' => '+85512345678']);
+
+        $this->actingAs($user)
+            ->patch('/profile', ['phone_number' => ''])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $this->assertNull($user->refresh()->phone_number);
+    }
+
     public function test_email_verification_status_is_unchanged_when_the_email_address_is_unchanged(): void
     {
         $user = User::factory()->create();

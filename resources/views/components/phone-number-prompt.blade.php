@@ -16,22 +16,23 @@
                 });
             },
 
+            normalizePhone(number) {
+                const compact = number.trim().replace(/[\s-]+/g, '');
+                if (compact.startsWith('0')) return `+855${compact.slice(1)}`;
+                if (compact.startsWith('855')) return `+${compact}`;
+                return compact;
+            },
+
             sanitizeInput() {
-                // Strip anything that isn't a digit as the user types
-                this.phoneNumber = this.phoneNumber.replace(/[^\d]/g, '');
+                this.phoneNumber = this.phoneNumber.replace(/[^\d+\s-]/g, '');
             },
 
             validatePhone(number) {
-                // Cambodian mobile numbers: start with 0, followed by 8-9 more digits
-                // e.g. 012345678 (9 digits) or 0921234567 (10 digits)
-                if (!number) {
+                if (!number.trim()) {
                     return 'Please enter your phone number';
                 }
-                if (!number.startsWith('0')) {
-                    return 'Phone number must start with 0 (e.g. 012 345 678)';
-                }
-                if (!/^0\d{8,9}$/.test(number)) {
-                    return 'Please enter a valid Cambodian phone number';
+                if (!/^\+855[1-9]\d{7,8}$/.test(this.normalizePhone(number))) {
+                    return 'Please enter a valid Cambodian phone number (for example, 012 345 678)';
                 }
                 return null;
             },
@@ -55,7 +56,7 @@
                             'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
                             'Accept': 'application/json',
                         },
-                        body: JSON.stringify({ phone_number: this.phoneNumber }),
+                        body: JSON.stringify({ phone_number: this.normalizePhone(this.phoneNumber) }),
                     });
 
                     if (!res.ok) {
@@ -99,9 +100,9 @@
                 <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
                 <input type="tel" id="phone" x-model="phoneNumber" x-ref="phoneInput"
                        @input="sanitizeInput()" @keydown.enter="save()"
-                       inputmode="numeric" maxlength="10"
+                       inputmode="tel" maxlength="20"
                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#2563EB] focus:ring-[#2563EB] sm:text-sm"
-                       placeholder="e.g. 012345678">
+                       placeholder="e.g. 012 345 678">
                 <p x-show="error" x-text="error" class="mt-2 text-sm text-red-600" x-cloak></p>
             </div>
 

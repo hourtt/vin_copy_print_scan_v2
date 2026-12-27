@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
+use App\Support\CambodianPhoneNumber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
@@ -83,12 +84,24 @@ class ProfileController extends Controller
                 ],
             ],
             'phone_number' => [
-                'phone_number' => ['required', 'string', 'max:20'],
+                'phone_number' => [
+                    'required',
+                    'string',
+                    'regex:/^\+855[1-9]\d{7,8}$/',
+                ],
             ],
             default => abort(422, 'Unknown field group.'),
         };
 
-        $validated = $request->validate($rules);
+        if ($field === 'phone_number' && $request->has('phone_number')) {
+            $request->merge([
+                'phone_number' => CambodianPhoneNumber::normalize($request->input('phone_number')),
+            ]);
+        }
+
+        $validated = $request->validate($rules, [
+            'phone_number.regex' => 'Please enter a valid Cambodian phone number (for example, 012 345 678).',
+        ]);
 
         $user->fill($validated);
 

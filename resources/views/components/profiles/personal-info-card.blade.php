@@ -2,7 +2,7 @@
     <h3 class="px-6 py-4 border-b border-gray-200 text-lg font-semibold text-gray-900 bg-gray-50/50">
         Personal Information</h3>
 
-    {{--  Row 1: Full Name (inline edit)  --}}
+    {{-- Row 1: Full Name (inline edit) --}}
     <div class="px-6 py-5 border-b border-gray-100 last:border-0 flex flex-col md:flex-row gap-4"
         data-inline-field="name">
 
@@ -19,8 +19,8 @@
 
         {{-- Editor slot: hidden by default --}}
         <div class="flex-1 ie-editor w-full" id="ie-editor-name" style="display:none;">
-            <form method="POST" action="{{ route('profile.update') }}"
-                class="flex flex-col gap-4 w-full" data-field="name">
+            <form method="POST" action="{{ route('profile.update') }}" class="flex flex-col gap-4 w-full"
+                data-field="name">
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="inline_field" value="name">
@@ -31,13 +31,14 @@
                         <input @class([
                             'w-full px-3 py-2 border rounded-md text-sm transition-colors',
                             'border-red-500 focus:ring-red-500 focus:border-red-500 focus:ring-2' => $errors->has(
-                                'first_name'),
+                                'first_name'
+                            ),
                             'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500' => !$errors->has(
-                                'first_name'),
-                        ]) id="ie-first-name" type="text"
-                            name="first_name"
-                            value="{{ old('first_name', Auth::user()->first_name) }}"
-                            autocomplete="given-name" required>
+                                'first_name'
+                            ),
+                        ]) id="ie-first-name" type="text" name="first_name"
+                            value="{{ old('first_name', Auth::user()->first_name) }}" autocomplete="given-name"
+                            required>
                         @error('first_name')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror
@@ -48,12 +49,13 @@
                         <input @class([
                             'w-full px-3 py-2 border rounded-md text-sm transition-colors',
                             'border-red-500 focus:ring-red-500 focus:border-red-500 focus:ring-2' => $errors->has(
-                                'last_name'),
+                                'last_name'
+                            ),
                             'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500' => !$errors->has(
-                                'last_name'),
-                        ]) id="ie-last-name" type="text"
-                            name="last_name" value="{{ old('last_name', Auth::user()->last_name) }}"
-                            autocomplete="family-name" required>
+                                'last_name'
+                            ),
+                        ]) id="ie-last-name" type="text" name="last_name"
+                            value="{{ old('last_name', Auth::user()->last_name) }}" autocomplete="family-name" required>
                         @error('last_name')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror
@@ -71,7 +73,7 @@
 
     </div>
 
-    {{--  Row 2: Contact Details (inline edit)  --}}
+    {{-- Row 2: Contact Details (inline edit) --}}
     <div class="px-6 py-5 border-b border-gray-100 last:border-0 flex flex-col md:flex-row gap-4"
         data-inline-field="email">
 
@@ -81,7 +83,9 @@
         <div class="flex-1 text-sm text-gray-900 ie-display flex justify-between items-start w-full">
             <div>
                 <div id="ie-display-email" class="mt-1">{{ Auth::user()->email }}</div>
-                <div class="text-sm text-gray-500 mt-1">{{ Auth::user()->phone_number ?: 'Phone not added' }}</div>
+                <div class="text-sm text-gray-500 mt-1">
+                    {{ \App\Support\CambodianPhoneNumber::format(Auth::user()->phone_number) ?: 'Phone not added' }}
+                </div>
             </div>
             <button type="button"
                 class="text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors mt-1"
@@ -90,8 +94,8 @@
 
         {{-- Editor slot: hidden by default --}}
         <div class="flex-1 ie-editor w-full" id="ie-editor-email" style="display:none;">
-            <form method="POST" action="{{ route('profile.update') }}"
-                class="flex flex-col gap-4 w-full" data-field="email">
+            <form method="POST" action="{{ route('profile.update') }}" class="flex flex-col gap-4 w-full"
+                data-field="email">
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="inline_field" value="email">
@@ -102,13 +106,28 @@
                         <input @class([
                             'w-full px-3 py-2 border rounded-md text-sm transition-colors',
                             'border-red-500 focus:ring-red-500 focus:border-red-500 focus:ring-2' => $errors->has(
-                                'email'),
+                                'email'
+                            ),
                             'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500' => !$errors->has(
-                                'email'),
-                        ]) id="ie-email" type="email"
-                            name="email" value="{{ old('email', Auth::user()->email) }}"
-                            autocomplete="email" required>
+                                'email'
+                            ),
+                        ]) id="ie-email" type="email" name="email"
+                            value="{{ old('email', Auth::user()->email) }}" autocomplete="email" required>
                         @error('email')
+                            <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="flex flex-col gap-1.5 mt-4">
+                        <label class="text-sm font-medium text-gray-700" for="ie-phone-number">Phone Number</label>
+                        <input @class([
+                            'w-full px-3 py-2 border rounded-md text-sm transition-colors',
+                            'border-red-500 focus:ring-red-500 focus:border-red-500 focus:ring-2' => $errors->has('phone_number'),
+                            'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500' => !$errors->has('phone_number'),
+                        ]) id="ie-phone-number" type="tel" name="phone_number"
+                            value="{{ old('phone_number', \App\Support\CambodianPhoneNumber::format(Auth::user()->phone_number)) }}"
+                            autocomplete="tel" inputmode="tel" placeholder="012 345 678">
+                        <p class="text-xs text-gray-500">Optional. Cambodian numbers only (+855).</p>
+                        @error('phone_number')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
                         @enderror
                     </div>
