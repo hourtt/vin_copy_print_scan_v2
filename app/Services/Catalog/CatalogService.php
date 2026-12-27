@@ -9,6 +9,8 @@ use App\Models\Product;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 
 class CatalogService
@@ -25,10 +27,22 @@ class CatalogService
      */
     public function paginateCatalog(array $filters, int $perPage = 50): LengthAwarePaginator
     {
-        return Product::with('category')
-            ->filter($filters)
+        return $this->catalogQuery($filters)
             ->paginate($perPage)
             ->withQueryString();
+    }
+
+    public function catalogBatch(array $filters, int $page, int $perPage, ?int $categoryId = null): Paginator
+    {
+        return $this->catalogQuery($filters, $categoryId)->simplePaginate($perPage, ['*'], 'page', $page);
+    }
+
+    private function catalogQuery(array $filters, ?int $categoryId = null): Builder
+    {
+        return Product::with('category')
+            ->when($categoryId !== null, fn (Builder $query) => $query->where('category_id', $categoryId))
+            ->filter($filters)
+            ->orderByDesc('products.id');
     }
 
     /**
@@ -97,19 +111,15 @@ class CatalogService
         int $perPage,
         array $allowedCategoryIds = []
     ): array {
-        if ($allowedCategoryIds !== [] && ! in_array($categoryId, $allowedCategoryIds, true)) {
+        if ($allowedCategoryIds !== [] && ! \in_array($categoryId, $allowedCategoryIds, true)) {
             return ['products' => collect(), 'hasMore' => false];
         }
 
-        $products = Product::with('category')
-            ->where('category_id', $categoryId)
-            ->filter($filters)
-            ->simplePaginate($perPage + 1, ['*'], 'page', $page)
-            ->getCollection();
+        $batch = $this->catalogBatch($filters, $page, $perPage, $categoryId);
 
         return [
-            'products' => $products->take($perPage)->values(),
-            'hasMore' => $products->count() > $perPage,
+            'products' => $batch->getCollection(),
+            'hasMore' => $batch->hasMorePages(),
         ];
     }
 

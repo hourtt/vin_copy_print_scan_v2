@@ -38,7 +38,7 @@ class CatalogFilterTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertViewIs('products-catalog.index');
-        $response->assertViewHasAll(['products', 'categories', 'items']);
+        $response->assertViewHasAll(['products', 'catalogCategories', 'items']);
     }
 
     public function test_catalog_filters_by_category_ids(): void
@@ -328,6 +328,32 @@ class CatalogFilterTest extends TestCase
         $pageTwo->assertSee('Printer 12');
     }
 
+    public function test_unfiltered_catalog_loads_more_in_stable_batches(): void
+    {
+        config(['catalog.paging.global_per_page' => 2]);
+
+        foreach (range(1, 5) as $i) {
+            Product::create([
+                'category_id' => $i % 2 ? $this->category1->id : $this->category2->id,
+                'name' => "Catalog Item {$i}",
+                'slug' => "catalog-item-{$i}",
+                'price' => 100,
+                'stock' => 5,
+            ]);
+        }
+
+        $index = $this->get(route('product-catalog.index', ['sort' => 'price_asc']));
+        $index->assertOk()->assertSee('Load more')->assertSee('Catalog Item 5')->assertSee('Catalog Item 4')
+            ->assertDontSee('Catalog Item 3');
+
+        $pageTwo = $this->getJson($index->viewData('catalogNextUrl'));
+        $pageTwo->assertOk()->assertJsonPath('count', 2)->assertJsonPath('hasMore', true)
+            ->assertSee('Catalog Item 3')->assertSee('Catalog Item 2')->assertDontSee('Catalog Item 4');
+
+        $this->getJson($pageTwo->json('nextUrl'))->assertOk()->assertJsonPath('count', 1)
+            ->assertJsonPath('nextUrl', null)->assertSee('Catalog Item 1')->assertDontSee('Catalog Item 2');
+    }
+
     public function test_category_section_loads_more_pages_on_demand(): void
     {
         for ($i = 1; $i <= 5; $i++) {
@@ -352,15 +378,15 @@ class CatalogFilterTest extends TestCase
         $this->assertCount(2, $section['products']);
         $this->assertTrue($section['hasMore']);
 
-        $pageTwo = $this->getJson(route('product-catalog.more', $this->category1) + $query);
+        $pageTwo = $this->getJson(route('product-catalog.more', ['category' => $this->category1->id, 'page' => 2] + $query));
         $pageTwo->assertStatus(200);
         $pageTwo->assertJson(['count' => 2, 'hasMore' => true]);
-        $pageTwo->assertSee('Printer 3');
+        $pageTwo->assertSee('Printer 3')->assertSee('Printer 2')->assertDontSee('Printer 4');
 
-        $pageThree = $this->getJson(route('product-catalog.more', $this->category1) + ['page' => 3] + $query);
+        $pageThree = $this->getJson($pageTwo->json('nextUrl'));
         $pageThree->assertStatus(200);
         $pageThree->assertJson(['count' => 1, 'hasMore' => false]);
-        $pageThree->assertSee('Printer 1');
+        $pageThree->assertSee('Printer 1')->assertDontSee('Printer 2')->assertJsonPath('nextUrl', null);
     }
 
     public function test_load_more_keeps_the_active_price_filter(): void
@@ -381,12 +407,13 @@ class CatalogFilterTest extends TestCase
             'stock' => 5,
         ]);
 
-        $response = $this->getJson(route('product-catalog.more', $this->category1) + [
+        $response = $this->getJson(route('product-catalog.more', [
+            'category' => $this->category1->id,
             'categories' => [$this->category1->id],
             'min_price' => 10000,
             'max_price' => 20000,
             'page' => 1,
-        ]);
+        ]));
 
         $response->assertStatus(200);
         $response->assertSee('Pro Printer');
@@ -403,10 +430,11 @@ class CatalogFilterTest extends TestCase
             'stock' => 5,
         ]);
 
-        $response = $this->getJson(route('product-catalog.more', $this->category2) + [
+        $response = $this->getJson(route('product-catalog.more', [
+            'category' => $this->category2->id,
             'categories' => [$this->category1->id],
             'page' => 2,
-        ]);
+        ]));
 
         $response->assertStatus(404);
     }

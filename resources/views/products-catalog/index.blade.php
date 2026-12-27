@@ -36,7 +36,7 @@
                         class="text-xs font-semibold uppercase tracking-wider text-[#6c757d] p-2 mb-4 rounded bg-white/50">
                         Category</div>
                     <ul class="flex flex-col gap-3 m-0 p-0 list-none">
-                        @foreach ($categories as $category)
+                        @foreach ($catalogCategories as $category)
                             <li>
                                 <label class="flex items-center gap-3 cursor-pointer text-sm text-[#212529]">
                                     <input type="checkbox" name="categories[]" value="{{ $category->id }}"
@@ -102,7 +102,7 @@
                         @php $matchTotal = $categoryCounts->sum('matches'); @endphp
                         {{ $matchTotal }} {{ \Illuminate\Support\Str::plural('product', $matchTotal) }} found
                     @else
-                        Showing {{ $products->firstItem() ?? 0 }}–{{ $products->lastItem() ?? 0 }} of
+                        Showing {{ $products->firstItem() ?? 0 }}–<span data-catalog-last-item>{{ $products->lastItem() ?? 0 }}</span> of
                         {{ $products->total() }} products
                     @endif
                 </div>
@@ -117,7 +117,7 @@
             </div>
 
             <!-- Product Grid Grouped by Category -->
-            <div class="space-y-8">
+            <div class="space-y-8" data-catalog-groups>
                 @php
                     $selectedCategoryIds = collect((array) request('categories', []))
                         ->map(fn($id) => (int) $id);
@@ -132,7 +132,7 @@
                 @endphp
 
                 @if ($sectionCategoryIds->isNotEmpty())
-                    @foreach ($categories->whereIn('id', $sectionCategoryIds) as $category)
+                    @foreach ($catalogCategories->whereIn('id', $sectionCategoryIds) as $category)
                         @php
                             // Counts come from the database, not from the loaded
                             // results, so a category is only called empty when it
@@ -154,9 +154,7 @@
                                 @if ($section['hasMore'])
                                     <div class="mt-6 text-center">
                                         <button type="button"
-                                            data-load-more="{{ route('product-catalog.more', $category) }}"
-                                            data-next-page="2"
-                                            data-per-page="{{ config('catalog.paging.per_page', 24) }}"
+                                            data-load-more="{{ $categoryNextUrls[$category->id] }}"
                                             class="px-6 py-2.5 bg-white hover:bg-[#f8f9fa] border border-[#dee2e6] rounded-lg text-sm font-medium text-[#212529] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
                                             Load more
                                         </button>
@@ -178,15 +176,8 @@
                         </div>
                     @endforeach
                 @elseif ($products && $products->isNotEmpty())
-                    @foreach ($products->getCollection()->groupBy(fn($item) => $item->category->name ?? 'Uncategorized') as $categoryName => $groupedProducts)
-                        <div>
-                            <h3 class="text-xl font-bold text-[#212529] mb-4">{{ $categoryName }}</h3>
-                            @include('components.product-listing.product-grid', [
-                                'products' => $groupedProducts,
-                                'card' => 'components.product-card-catalog',
-                                'gap' => 'catalog',
-                            ])
-                        </div>
+                    @foreach ($products->getCollection()->groupBy('category_id') as $categoryId => $groupedProducts)
+                        @include('products-catalog.category-section', ['products' => $groupedProducts, 'categoryId' => $categoryId])
                     @endforeach
                 @else
                     <div class="text-center p-12 text-[#6c757d] bg-white rounded-xl border border-[#dee2e6]">
@@ -198,7 +189,14 @@
     </div>
 
     <!-- PAGINATION -->
-    @if (! $isFiltered && $products)
+    @if ($catalogNextUrl ?? null)
+        <div class="w-full flex items-center justify-center my-8 px-4">
+            <button type="button" data-load-more="{{ $catalogNextUrl }}" data-catalog-load-more
+                class="px-6 py-2.5 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium disabled:opacity-50">
+                Load more
+            </button>
+        </div>
+    @elseif (! isset($categoryNextUrls) && ! $isFiltered && $products)
         <div class="w-full flex items-center justify-center my-8 px-4">
             <x-pagination :paginator="$products" />
         </div>
@@ -212,7 +210,7 @@
     @include('components.mobile.mobile-filter-overlay')
 
     <!-- Mobile Filter Bottom Sheet -->
-    @include('components.mobile.mobile-filter-sheet')
+    @include('components.mobile.mobile-filter-sheet', ['categories' => $catalogCategories])
 
     @include('layouts.footer')
 </body>

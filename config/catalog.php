@@ -53,6 +53,7 @@ return [
     |
     */
     'paging' => [
+        'global_per_page' => 50,
         'per_page' => 24,
         'max_per_page' => 48,
     ],
