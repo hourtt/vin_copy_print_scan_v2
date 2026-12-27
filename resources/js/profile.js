@@ -3,29 +3,64 @@ document.addEventListener("DOMContentLoaded", () => {
     const phoneInput = form?.querySelector('[name="phone_number"]');
     const phoneError = form?.querySelector("[data-phone-error]");
 
-    if (form && phoneInput && phoneError) {
-        form.addEventListener("submit", (event) => {
-            const compact = phoneInput.value.trim().replace(/[\\s-]+/g, "");
-            const normalized = compact.startsWith("0")
-                ? `+855${compact.slice(1)}`
-                : compact.startsWith("855")
-                  ? `+${compact}`
-                  : compact;
+    if (!form || !phoneInput || !phoneError) return;
 
-            if (normalized && !/^\\+855[1-9]\\d{7,8}$/.test(normalized)) {
-                event.preventDefault();
-                phoneError.textContent = "Please enter a valid Cambodian phone number (for example, 012 345 678).";
-                phoneError.hidden = false;
-                phoneInput.classList.add("border-red-500", "focus:ring-red-500", "focus:border-red-500");
-                phoneInput.focus();
-            }
-        });
+    const formatPhone = (value) => {
+        const digits = value.replace(/\D/g, "").slice(0, 10);
 
-        phoneInput.addEventListener("input", () => {
-            phoneError.hidden = true;
-            phoneInput.classList.remove("border-red-500");
-        });
-    }
+        if (digits.length <= 3) return digits;
+        if (digits.length <= 6) return `${digits.slice(0, 3)} ${digits.slice(3)}`;
+
+        return `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`;
+    };
+
+    const formatPhoneInput = () => {
+        const selectionStart = phoneInput.selectionStart ?? phoneInput.value.length;
+        const digitsBeforeCursor = phoneInput.value.slice(0, selectionStart).replace(/\D/g, "").length;
+        const formatted = formatPhone(phoneInput.value);
+        const cursorPosition = formatted
+            .slice(0, formatted.length)
+            .split("")
+            .reduce((position, character, index) => {
+                const digitsAtPosition = formatted.slice(0, index + 1).replace(/\D/g, "").length;
+                return digitsAtPosition <= digitsBeforeCursor ? index + 1 : position;
+            }, 0);
+
+        phoneInput.value = formatted;
+        phoneInput.setSelectionRange(cursorPosition, cursorPosition);
+    };
+
+    phoneInput.addEventListener("input", () => {
+        formatPhoneInput();
+        phoneError.hidden = true;
+        phoneInput.classList.remove("border-red-500", "focus:ring-red-500", "focus:border-red-500");
+    });
+
+    phoneInput.addEventListener("keydown", (event) => {
+        if (event.key !== "Backspace") return;
+
+        const cursor = phoneInput.selectionStart ?? 0;
+        if (cursor > 0 && phoneInput.value[cursor - 1] === " ") {
+            event.preventDefault();
+            phoneInput.setSelectionRange(cursor - 1, cursor - 1);
+        }
+    });
+
+    form.addEventListener("submit", (event) => {
+        const digits = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+        const valid = !digits || /^0[1-9]\d{7,8}$/.test(digits);
+
+        if (!valid) {
+            event.preventDefault();
+            phoneError.textContent = "Please enter a valid Cambodian phone number (for example, 012 345 678).";
+            phoneError.hidden = false;
+            phoneInput.classList.add("border-red-500", "focus:ring-red-500", "focus:border-red-500");
+            phoneInput.focus();
+            return;
+        }
+
+        phoneInput.value = digits;
+    });
 });
 
 window.ieOpen = function (field) {

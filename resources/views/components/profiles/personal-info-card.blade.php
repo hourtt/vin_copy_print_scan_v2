@@ -125,7 +125,7 @@
                             'border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500' => !$errors->has('phone_number'),
                         ]) id="ie-phone-number" type="tel" name="phone_number"
                             value="{{ old('phone_number', \App\Support\CambodianPhoneNumber::format(Auth::user()->phone_number)) }}"
-                            autocomplete="tel" inputmode="tel" placeholder="012 345 678">
+                            autocomplete="tel" inputmode="numeric" maxlength="12" placeholder="012 345 678">
                         <p class="text-xs text-gray-500">Optional. Cambodian numbers only (+855).</p>
                         <p data-phone-error class="text-xs text-red-500 mt-1" hidden></p>
                         @error('phone_number')
