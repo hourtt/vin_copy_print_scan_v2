@@ -3,8 +3,11 @@
 namespace Tests\Feature\Admin;
 
 use App\Filament\Resources\Inquiries\Schemas\InquiryInfolist;
+use App\Filament\Resources\Products\Pages\EditProduct;
+use App\Filament\Resources\Products\ProductResource;
 use App\Filament\Widgets\RecentInquiriesWidget;
 use App\Filament\Widgets\StatsOverviewWidget;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Inquiry;
 use App\Models\Product;
@@ -103,6 +106,34 @@ class AdminPanelTest extends TestCase
     {
         $response = $this->actingAs($this->admin)->get('/vin_admin_print_scan_dashboard/products');
         $response->assertStatus(200);
+    }
+
+    public function test_product_save_redirects_to_the_same_edit_page_only_after_validation_passes(): void
+    {
+        $category = Category::factory()->create();
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'brand_id' => Brand::factory(),
+        ]);
+        $editUrl = ProductResource::getUrl('edit', ['record' => $product], panel: 'admin');
+
+        $editor = Livewire::actingAs($this->admin)
+            ->test(EditProduct::class, ['record' => $product->getRouteKey()]);
+
+        $editor->fillForm(['name' => ''])
+            ->call('save')
+            ->assertHasFormErrors(['name' => 'required'])
+            ->assertNoRedirect()
+            ->assertNotNotified();
+
+        $editor->fillForm(['name' => 'Updated product'])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertRedirect($editUrl)
+            ->assertNotified();
+
+        $this->assertCount(1, session('filament.notifications', []));
+        $this->assertSame('Updated product', $product->refresh()->name);
     }
 
     public function test_admin_can_access_filament_categories_resource(): void
