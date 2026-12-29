@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CatalogContinuationFailure;
 use App\Http\Requests\CatalogFilterRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Presenters\CatalogPresenter;
 use App\Presenters\CategoryGridPresenter;
 use App\Services\BreadcrumbTrail;
+use App\Services\Catalog\CatalogPaginationService;
 use App\Services\Catalog\CatalogService;
 use App\Services\Catalog\HomepageService;
 use Illuminate\Http\JsonResponse;
@@ -21,111 +24,33 @@ class ProductController extends Controller
         private readonly CatalogService $catalogService,
         private readonly CategoryGridPresenter $gridPresenter,
         private readonly BreadcrumbTrail $breadcrumbTrail,
+        private readonly CatalogPaginationService $catalogPagination,
+        private readonly CatalogPresenter $catalogPresenter,
     ) {}
 
-    /**
-     * Display the homepage with curated product sections.
-     */
     public function index(): View
     {
-        $curated = $this->homepageService->getCuratedSections();
-
-        return view('dashboard', $curated);
+        return view('dashboard', $this->homepageService->getCuratedSections());
     }
 
-    /**
-     * Display the filterable, sortable product catalog.
-     */
     public function catalogIndex(CatalogFilterRequest $request): View
     {
         $items = $this->breadcrumbTrail->resolveForCatalog();
         $filters = $request->filters();
-        $categories = $this->catalogService->sidebarCategories();
+        $query = $request->validated();
+        $page = $this->catalogPagination->initialPage($filters, (int) ($query['page'] ?? 1), $this->requestedBatchSize($query));
 
-        // With filters applied each category renders its own capped section, so
-        // a category's products are never split across pages. The unfiltered
-        // catalog keeps its paginated view.
-        $isFiltered = $this->catalogService->hasActiveFilters($filters);
-        $products = $isFiltered ? null : $this->catalogService->paginateCatalog($filters);
-
-        // Per-category totals and filter matches, so each category section can
-        // distinguish "empty category" from "nothing in this price range".
-        $categoryCounts = $this->catalogService->categoryProductCounts($filters);
-        $priceRangeLabel = $this->catalogService->priceRangeLabel($filters);
-
-        $categorySections = $isFiltered
-            ? $this->catalogService->firstCategoryPages(
-                $filters,
-                $this->sectionCategoryIds($filters),
-                (int) config('catalog.paging.per_page', 24),
-                $filters['categories']
-            )
-            : collect();
-
-        return view('products-catalog.index', compact(
-            'products',
-            'categories',
-            'items',
-            'isFiltered',
-            'categorySections',
-            'categoryCounts',
-            'priceRangeLabel'
-        ));
+        return view('products-catalog.index', $this->catalogPresenter->index($page, $filters, $query, $items));
     }
 
-    /**
-     * Fetch the next page of one category section on the filtered catalog.
-     */
+    public function catalogMoreAll(CatalogFilterRequest $request): JsonResponse
+    {
+        return $this->catalogBatchResponse($request);
+    }
+
     public function catalogMore(CatalogFilterRequest $request, Category $category): JsonResponse
     {
-        $filters = $request->filters();
-        $validated = $request->validated();
-        $page = max(1, (int) ($validated['page'] ?? 1));
-        $perPage = min(
-            (int) config('catalog.paging.max_per_page', 48),
-            max(1, (int) ($validated['per_page'] ?? config('catalog.paging.per_page', 24)))
-        );
-
-        // Only the categories the catalog renders for these filters can be
-        // paged, so a hand-made URL cannot page an unselected category.
-        if (! in_array($category->id, $this->sectionCategoryIds($filters), true)) {
-            abort(404);
-        }
-
-        $result = $this->catalogService->catalogCategoryPage(
-            $filters,
-            $category->id,
-            $page,
-            $perPage,
-            $filters['categories']
-        );
-
-        return response()->json([
-            // Cards only: the section's grid container already exists on the page.
-            'html' => view('components.product-listing.product-grid-cards', [
-                'products' => $result['products'],
-                'card' => 'components.product-card-catalog',
-            ])->render(),
-            'count' => $result['products']->count(),
-            'hasMore' => $result['hasMore'],
-        ]);
-    }
-
-    /**
-     * Categories the filtered catalog renders a section for.
-     *
-     * Selected categories always get a section, even when empty, so they can
-     * show their empty state. When no category was selected, only categories
-     * with matches are rendered.
-     *
-     * @param  array<string, mixed>  $filters
-     * @return array<int, int>
-     */
-    private function sectionCategoryIds(array $filters): array
-    {
-        return $filters['categories'] !== []
-            ? $filters['categories']
-            : $this->catalogService->matchingCategoryIds($filters);
+        return $this->catalogBatchResponse($request, $category->id);
     }
 
     /**
@@ -133,53 +58,61 @@ class ProductController extends Controller
      */
     public function categoryIndex(CatalogFilterRequest $request, string $categorySlug): View|JsonResponse
     {
-        $category = $this->catalogService->resolveCategory($categorySlug);
         $isAjax = $request->expectsJson();
+        $category = $this->catalogService->resolveCategory($categorySlug);
         $products = $this->catalogService->paginateCategory($category, $request->filters(), $isAjax);
+        $gridConfig = $this->gridPresenter->present($products, $category);
 
         if ($isAjax) {
-            $gridConfig = $this->gridPresenter->present($products, $category);
-
             return response()->json([
                 'html' => view('components.products._grid', $gridConfig)->render(),
-                // Simple paginator has no total; report items on this page.
-                'count' => \count($products->items())
+                'count' => \count($products->items()),
             ]);
         }
 
         $items = $this->breadcrumbTrail->resolveForCategory($category->name, url()->current());
         $brands = $this->catalogService->brandsForCategory($category);
-        $categories = $this->catalogService->sidebarCategories();
-        $gridConfig = $this->gridPresenter->present($products, $category);
+        // The catalog index can also be used as a category-page fallback.
+        $catalogCategories = $this->catalogService->sidebarCategories();
         $view = $this->catalogService->resolveView($category, $categorySlug);
 
-        return view($view, compact('products', 'brands', 'items', 'category', 'categories', 'gridConfig'));
+        return view($view, compact('products', 'brands', 'items', 'category', 'catalogCategories', 'gridConfig'));
     }
 
-    /**
-     * Navigate backwards along the breadcrumb trail.
-     */
     public function breadcrumbBack(Request $request): RedirectResponse
     {
-        if ($request->query('from') === 'terminal') {
-            $top = $this->breadcrumbTrail->top();
+        $url = $this->breadcrumbTrail->backUrl($request->query('from') === 'terminal');
 
-            return redirect(! empty($top['url']) ? $top['url'] : route('dashboard'));
-        }
-
-        $this->breadcrumbTrail->pop();
-        $newTop = $this->breadcrumbTrail->top();
-
-        return redirect(! empty($newTop['url']) ? $newTop['url'] : route('dashboard'));
+        return redirect($url ?: route('dashboard'));
     }
 
-    /**
-     * Display the product detail page.
-     */
     public function show(Product $product): View
     {
         $product->loadMissing(['category', 'brand', 'compatibleModels:id,brand_id,model_name,slug']);
 
         return view('products.show', compact('product'));
+    }
+
+    private function catalogBatchResponse(CatalogFilterRequest $request, ?int $categoryId = null): JsonResponse
+    {
+        $query = $request->validated();
+        $batch = $this->catalogPagination->continueFrom(
+            $request->filters(),
+            $query['snapshot'] ?? null,
+            isset($query['position']) ? (int) $query['position'] : null,
+            $this->requestedBatchSize($query),
+            $categoryId,
+        );
+
+        return match ($batch) {
+            CatalogContinuationFailure::UnavailableSnapshot => abort(410, 'Refresh the catalog to continue.'),
+            CatalogContinuationFailure::InvalidScope => abort(404),
+            default => response()->json($this->catalogPresenter->batch($batch, $query, $categoryId)),
+        };
+    }
+
+    private function requestedBatchSize(array $query): ?int
+    {
+        return isset($query['per_page']) ? (int) $query['per_page'] : null;
     }
 }

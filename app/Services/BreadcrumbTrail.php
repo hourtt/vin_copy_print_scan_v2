@@ -60,6 +60,15 @@ class BreadcrumbTrail
         return end($stack);
     }
 
+    public function backUrl(bool $fromTerminal): ?string
+    {
+        if (! $fromTerminal) {
+            $this->pop();
+        }
+
+        return $this->top()['url'] ?? null;
+    }
+
     public function resolveForCategory(string $categoryLabel, string $categoryUrl): array
     {
         $this->push($categoryLabel, $categoryUrl);

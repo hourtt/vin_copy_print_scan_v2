@@ -39,7 +39,7 @@
     </section>
 
 @empty
-                            <div class="text-center py-24 text-[#71717a] col-span-full">
-                                <p class="text-lg">{{ $emptyMessage }}</p>
-                            </div>
-                        @endforelse
+    <div class="text-center py-24 text-[#71717a] col-span-full">
+        <p class="text-lg">{{ $emptyMessage }}</p>
+    </div>
+@endforelse

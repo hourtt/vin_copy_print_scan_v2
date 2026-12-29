@@ -112,7 +112,7 @@ class PrinterCompatibilityTest extends TestCase
         ]));
 
         $catalogResponse->assertOk();
-        $products = $catalogResponse->viewData('products');
+        $products = $catalogResponse->viewData('categorySections')->flatMap(fn ($section) => $section['products']);
         $this->assertTrue($products->contains('id', $this->hp26aToner->id));
         $this->assertFalse($products->contains('id', $this->canon054Toner->id));
 

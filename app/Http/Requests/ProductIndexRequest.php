@@ -20,7 +20,7 @@ class ProductIndexRequest extends FormRequest
     {
         $rawCategory = $this->input('category') ?? $this->route('category');
 
-        if (is_string($rawCategory) && $rawCategory !== '') {
+        if (\is_string($rawCategory) && $rawCategory !== '') {
             $normalized = strtolower(trim($rawCategory));
             $aliases = config('catalog.slug_aliases', []);
 

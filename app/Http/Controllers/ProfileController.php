@@ -69,10 +69,12 @@ class ProfileController extends Controller
 
         // Determine validation rules based on which field group is being saved
         $rules = match ($field) {
+            // Put several inputs (<input name="first_name">, <input name="last_name">) in one section when they're edited and saved together, with one Save button
             'name' => [
                 'first_name' => ['required', 'string', 'max:255'],
                 'last_name' => ['required', 'string', 'max:255'],
             ],
+            // Put one input in a section when it's saved on its own 
             'email' => [
                 'email' => [
                     'required',
@@ -83,6 +85,7 @@ class ProfileController extends Controller
                     Rule::unique('users')->ignore($user->id),
                 ],
             ],
+            // Put one input in a section when it's saved on its own 
             'phone_number' => [
                 'phone_number' => [
                     'required',

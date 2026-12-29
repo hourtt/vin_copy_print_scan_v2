@@ -40,6 +40,18 @@ class BreadcrumbTrailTest extends TestCase
         $this->assertEquals([], array_column($trail->getStack(), 'label'));
     }
 
+    public function test_back_from_terminal_redirects_without_popping_the_trail(): void
+    {
+        $trail = app(BreadcrumbTrail::class);
+        $trail->push('Printer', route('products.printers.index'));
+        $trail->push('Paper', route('products.papers.index'));
+
+        $this->get(route('breadcrumb.back', ['from' => 'terminal']))
+            ->assertRedirect(route('products.papers.index'));
+
+        $this->assertSame(['Printer', 'Paper'], array_column($trail->getStack(), 'label'));
+    }
+
     public function test_example_c_product_catalog_clears_stack(): void
     {
         $trail = app(BreadcrumbTrail::class);

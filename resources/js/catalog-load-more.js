@@ -1,10 +1,4 @@
-// "Load more" for the filtered product catalog.
-//
-// Each category section on the catalog renders a capped first page. Clicking
-// its button fetches the next page for that category only and appends the
-// cards to the section's grid, so a category's products stay together instead
-// of being spread over catalog pages.
-
+// Append only the next batch, either to one filtered grid or to the catalog groups.
 function initCatalogLoadMore() {
     const buttons = document.querySelectorAll("[data-load-more]");
 
@@ -13,51 +7,67 @@ function initCatalogLoadMore() {
         button.dataset.bound = "true";
 
         button.addEventListener("click", async () => {
-            const section = button.closest("[data-category-section]");
-            const grid = section?.querySelector("[data-category-grid]");
-            if (!grid) return;
+            if (button.disabled) return;
+            if (button.dataset.refreshCatalog) {
+                window.location.reload();
+                return;
+            }
 
-            const url = new URL(button.dataset.loadMore, window.location.origin);
-            const page = Number(button.dataset.nextPage || 2);
-
-            // Keep the active filters and sort from the current URL.
-            new URLSearchParams(window.location.search).forEach((value, key) => {
-                if (key !== "page" && key !== "per_page") {
-                    url.searchParams.append(key, value);
-                }
-            });
-
-            url.searchParams.set("page", String(page));
-            url.searchParams.set(
-                "per_page",
-                button.dataset.perPage || "24",
-            );
+            const isCatalog = button.hasAttribute("data-catalog-load-more");
+            const target = isCatalog
+                ? document.querySelector("[data-catalog-groups]")
+                : button.closest("[data-category-section]")?.querySelector("[data-category-grid]");
+            if (!target) return;
 
             button.disabled = true;
             button.textContent = "Loading...";
 
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 15000);
+
             try {
-                const response = await fetch(url, {
+                const response = await fetch(button.dataset.loadMore, {
+                    signal: controller.signal,
                     headers: {
                         "X-Requested-With": "XMLHttpRequest",
                         Accept: "application/json",
                     },
                 });
 
+                if (response.status === 410) {
+                    button.dataset.refreshCatalog = "true";
+                    button.disabled = false;
+                    button.textContent = "Refresh catalog";
+                    return;
+                }
+
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
                 const data = await response.json();
-                grid.insertAdjacentHTML("beforeend", data.html);
-
-                const loaded = section.querySelector("[data-loaded-count]");
-                if (loaded) {
-                    loaded.textContent = String(
-                        grid.children.length,
-                    );
+                if (isCatalog) {
+                    const groups = new Map(Array.from(
+                        target.querySelectorAll("[data-catalog-category]"),
+                        (group) => [group.dataset.catalogCategory, group],
+                    ));
+                    for (const group of data.groups) {
+                        const existing = groups.get(String(group.categoryId));
+                        const fragment = document.createElement("template");
+                        fragment.innerHTML = group.html;
+                        if (existing) {
+                            const cards = fragment.content.querySelector("[data-category-grid]");
+                            existing.querySelector("[data-category-grid]").append(...cards.children);
+                        } else {
+                            target.append(fragment.content);
+                        }
+                    }
+                    const lastItem = document.querySelector("[data-catalog-last-item]");
+                    if (lastItem) lastItem.textContent = String(Number(lastItem.textContent) + data.count);
+                } else {
+                    target.insertAdjacentHTML("beforeend", data.html);
                 }
 
-                if (data.hasMore) {
-                    button.dataset.nextPage = String(page + 1);
+                if (data.nextUrl) {
+                    button.dataset.loadMore = data.nextUrl;
                     button.disabled = false;
                     button.textContent = "Load more";
                 } else {
@@ -66,6 +76,8 @@ function initCatalogLoadMore() {
             } catch {
                 button.disabled = false;
                 button.textContent = "Try again";
+            } finally {
+                clearTimeout(timeout);
             }
         });
     });

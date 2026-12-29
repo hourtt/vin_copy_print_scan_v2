@@ -20,3 +20,4 @@
     :category="$category ?? null"
     :gridConfig="$gridConfig ?? null"
 />
+{{-- the global variablel is  --}}
