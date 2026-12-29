@@ -108,14 +108,14 @@ class AdminPanelTest extends TestCase
         $response->assertStatus(200);
     }
 
-    public function test_product_save_redirects_to_the_same_edit_page_only_after_validation_passes(): void
+    public function test_product_save_redirects_to_the_product_list_only_after_validation_passes(): void
     {
         $category = Category::factory()->create();
         $product = Product::factory()->create([
             'category_id' => $category->id,
             'brand_id' => Brand::factory(),
         ]);
-        $editUrl = ProductResource::getUrl('edit', ['record' => $product], panel: 'admin');
+        $listUrl = ProductResource::getUrl('index', panel: 'admin');
 
         $editor = Livewire::actingAs($this->admin)
             ->test(EditProduct::class, ['record' => $product->getRouteKey()]);
@@ -129,7 +129,7 @@ class AdminPanelTest extends TestCase
         $editor->fillForm(['name' => 'Updated product'])
             ->call('save')
             ->assertHasNoFormErrors()
-            ->assertRedirect($editUrl)
+            ->assertRedirect($listUrl)
             ->assertNotified();
 
         $this->assertCount(1, session('filament.notifications', []));
