@@ -8,6 +8,10 @@ function initCatalogLoadMore() {
 
         button.addEventListener("click", async () => {
             if (button.disabled) return;
+            if (button.dataset.refreshCatalog) {
+                window.location.reload();
+                return;
+            }
 
             const isCatalog = button.hasAttribute("data-catalog-load-more");
             const target = isCatalog
@@ -18,13 +22,24 @@ function initCatalogLoadMore() {
             button.disabled = true;
             button.textContent = "Loading...";
 
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 15000);
+
             try {
                 const response = await fetch(button.dataset.loadMore, {
+                    signal: controller.signal,
                     headers: {
                         "X-Requested-With": "XMLHttpRequest",
                         Accept: "application/json",
                     },
                 });
+
+                if (response.status === 410) {
+                    button.dataset.refreshCatalog = "true";
+                    button.disabled = false;
+                    button.textContent = "Refresh catalog";
+                    return;
+                }
 
                 if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
@@ -61,6 +76,8 @@ function initCatalogLoadMore() {
             } catch {
                 button.disabled = false;
                 button.textContent = "Try again";
+            } finally {
+                clearTimeout(timeout);
             }
         });
     });
