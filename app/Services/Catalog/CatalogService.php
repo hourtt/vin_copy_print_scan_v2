@@ -10,7 +10,6 @@ use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Collection;
 
 class CatalogService
@@ -21,106 +20,64 @@ class CatalogService
     ) {}
 
     /**
-     * Paginate products for the full product catalog.
+     * Capture the catalog's ordered product IDs and original category assignments.
+     * Section 0 represents the global feed; filtered feeds have one per category.
      *
      * @param  array<string, mixed>  $filters
+     * @return array<int, list<array{int, int}>>
      */
-    public function paginateCatalog(array $filters, int $perPage = 50): LengthAwarePaginator
+    public function catalogSections(array $filters): array
     {
-        return $this->catalogQuery($filters)
-            ->paginate($perPage)
-            ->withQueryString();
-    }
+        $isFiltered = $this->hasActiveFilters($filters);
+        $sections = $isFiltered ? array_fill_keys($filters['categories'], []) : [0 => []];
+        $entries = $this->catalogQuery($filters)->pluck('products.category_id', 'products.id');
 
-    public function catalogBatch(array $filters, int $page, int $perPage, ?int $categoryId = null): Paginator
-    {
-        return $this->catalogQuery($filters, $categoryId)->simplePaginate($perPage, ['*'], 'page', $page);
-    }
-
-    private function catalogQuery(array $filters, ?int $categoryId = null): Builder
-    {
-        return Product::with('category')
-            ->when($categoryId !== null, fn (Builder $query) => $query->where('category_id', $categoryId))
-            ->filter($filters)
-            ->orderByDesc('products.id');
-    }
-
-    /**
-     * Ids of every category that has at least one matching product.
-     *
-     * Used when a filter is active but no category was selected, so the catalog
-     * knows which sections to render.
-     *
-     * @param  array<string, mixed>  $filters
-     * @return array<int, int>
-     */
-    public function matchingCategoryIds(array $filters): array
-    {
-        return Product::query()
-            ->filter($filters)
-            ->reorder()
-            ->distinct()
-            ->pluck('category_id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
-    }
-
-    /**
-     * First page of matches for each of the given categories.
-     *
-     * Filtered catalog views render one capped section per category, so a
-     * category's products are never split across pages. The rest of each
-     * section is fetched on demand through catalogCategoryPage().
-     *
-     * @param  array<string, mixed>  $filters
-     * @param  array<int, int>  $categoryIds
-     * @param  array<int, int>  $allowedCategoryIds  categories the visitor may page
-     * @return Collection<int, array{products: Collection<int, Product>, hasMore: bool}>
-     */
-    public function firstCategoryPages(
-        array $filters,
-        array $categoryIds,
-        int $perPage,
-        array $allowedCategoryIds = []
-    ): Collection {
-        return collect($categoryIds)->mapWithKeys(fn (int $categoryId) => [
-            $categoryId => $this->catalogCategoryPage($filters, $categoryId, 1, $perPage, $allowedCategoryIds),
-        ]);
-    }
-
-    /**
-     * One page of matches for a single category, in the catalog's sort order.
-     *
-     * Paging happens per category rather than over the whole result set, so a
-     * category's products stay together. One row beyond the page size is read
-     * to learn whether a next page exists, which avoids a COUNT query per
-     * category.
-     *
-     * When `$allowedCategoryIds` is given, a category outside that list yields
-     * an empty page: only the categories the catalog actually renders can be
-     * paged.
-     *
-     * @param  array<string, mixed>  $filters
-     * @param  array<int, int>  $allowedCategoryIds
-     * @return array{products: Collection<int, Product>, hasMore: bool}
-     */
-    public function catalogCategoryPage(
-        array $filters,
-        int $categoryId,
-        int $page,
-        int $perPage,
-        array $allowedCategoryIds = []
-    ): array {
-        if ($allowedCategoryIds !== [] && ! \in_array($categoryId, $allowedCategoryIds, true)) {
-            return ['products' => collect(), 'hasMore' => false];
+        foreach ($entries as $productId => $categoryId) {
+            $sections[$isFiltered ? $categoryId : 0][] = [(int) $productId, (int) $categoryId];
         }
 
-        $batch = $this->catalogBatch($filters, $page, $perPage, $categoryId);
+        return $sections;
+    }
 
-        return [
-            'products' => $batch->getCollection(),
-            'hasMore' => $batch->hasMorePages(),
-        ];
+    /**
+     * Read one batch in snapshot order, skipping products that are no longer
+     * available in their original section. The first eligible row past this
+     * batch becomes the next position, not part of the current batch.
+     *
+     * @param  array<string, mixed>  $filters
+     * @param  list<array{int, int}>  $entries
+     * @return array{products: Collection<int, Product>, nextPosition: int|null}
+     */
+    public function catalogBatch(array $filters, array $entries, int $position, int $perPage): array
+    {
+        $products = collect();
+        $chunkSize = $perPage + 1;
+        $total = count($entries);
+
+        while ($position < $total) {
+            $chunk = array_slice($entries, $position, $chunkSize);
+            $current = $this->catalogQuery($filters)->reorder()->whereKey(array_column($chunk, 0))->get()->keyBy('id');
+
+            foreach ($chunk as [$id, $categoryId]) {
+                $product = $current->get($id);
+                if ($product && (int) $product->category_id === $categoryId) {
+                    if ($products->count() === $perPage) {
+                        return ['products' => $products, 'nextPosition' => $position];
+                    }
+                    $products->push($product);
+                }
+                $position++;
+            }
+        }
+
+        return ['products' => $products, 'nextPosition' => null];
+    }
+
+    private function catalogQuery(array $filters): Builder
+    {
+        return Product::with('category')
+            ->filter($filters)
+            ->orderByDesc('products.id');
     }
 
     /**
