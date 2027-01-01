@@ -11,43 +11,64 @@
 
         try { preference = normalize(localStorage.getItem(key)); } catch {}
 
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         let clearTransition;
+        let transitionFrame;
         const current = () => preference ?? (system.matches ? 'dark' : 'light');
-        const apply = (animate = false) => {
+        const apply = (animate = false, deferPaint = false) => {
             const before = root.classList.contains('dark');
             const theme = current();
             const after = theme === 'dark';
-            const canAnimate = animate && before !== after && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-            if (canAnimate) {
-                // Commit the old palette first, then animate only this explicit user toggle.
-                root.classList.add('theme-transitioning');
-                void root.offsetWidth;
+            const commit = () => {
                 root.classList.toggle('dark', after);
-                clearTimeout(clearTransition);
-                clearTransition = setTimeout(() => root.classList.remove('theme-transitioning'), 420);
+                root.style.colorScheme = theme;
+                // A single event refreshes every copy of the switch.
+                window.dispatchEvent(new CustomEvent('site-theme-changed', { detail: theme }));
+            };
+
+            cancelAnimationFrame(transitionFrame);
+            clearTimeout(clearTransition);
+
+            if (animate && before !== after && !reducedMotion.matches) {
+                root.classList.add('theme-transitioning');
+                const finish = () => {
+                    // Allow a small buffer after the storefront's 180ms fade or Filament's 400ms fade.
+                    clearTransition = setTimeout(() => root.classList.remove('theme-transitioning'), deferPaint ? 200 : 420);
+                    commit();
+                };
+
+                if (deferPaint) {
+                    // Let the browser paint the old palette without forcing a layout on the user page.
+                    transitionFrame = requestAnimationFrame(() => {
+                        transitionFrame = requestAnimationFrame(finish);
+                    });
+                } else {
+                    // Filament's native handler expects the shared theme to update synchronously.
+                    void root.offsetWidth;
+                    finish();
+                }
             } else {
                 root.classList.remove('theme-transitioning');
-                clearTimeout(clearTransition);
-                root.classList.toggle('dark', after);
+                commit();
             }
-
-            root.style.colorScheme = theme;
-            // A single event refreshes every switch, regardless of where it is mounted.
-            window.dispatchEvent(new CustomEvent('site-theme-changed', { detail: theme }));
         };
 
         window.siteTheme = {
             current,
             preference: () => preference,
-            set(value, { animate = false } = {}) {
+            select(value) {
+                // The active target is a no-op, including when the theme follows the system.
+                if (value === current()) return;
+                window.siteTheme.set(value, { animate: true, deferPaint: true });
+            },
+            set(value, { animate = false, deferPaint = false } = {}) {
                 preference = normalize(value);
                 // A missing key follows the system; blocked storage still permits in-page toggles.
                 try {
                     if (preference) localStorage.setItem(key, preference);
                     else localStorage.removeItem(key);
                 } catch {}
-                apply(animate);
+                apply(animate, deferPaint);
             },
         };
 

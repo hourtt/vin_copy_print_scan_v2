@@ -137,9 +137,17 @@ html.dark .services-page :is([class~="hover:bg-[#f8f9fa]"], [class~="hover:bg-[#
     background: #fff;
 }
 
-/* Only explicit theme changes fade the page palette; startup and passive sync stay instant. */
-html.theme-transitioning .site-theme,
-html.theme-transitioning .site-theme :not(.ts, .ts *),
+/* Fade storefront surfaces and controls, not every descendant. Text inherits the
+   page fade where possible; explicitly colored text switches immediately. */
+@media (prefers-reduced-motion: no-preference) {
+    html.theme-transitioning .site-theme,
+    html.theme-transitioning .site-theme :is(nav, input, select, textarea, .theme-primary,
+        [class*="bg-"], [class*="border-"]):not(.ts, .ts *, .theme-media, img, svg) {
+        transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease !important;
+    }
+}
+
+/* Keep the separate Filament transition behavior unchanged. */
 html.fi.theme-transitioning .fi-body,
 html.fi.theme-transitioning .fi-body * {
     transition-property: background-color, color, border-color, outline-color, fill, stroke !important;
@@ -148,8 +156,6 @@ html.fi.theme-transitioning .fi-body * {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    html.theme-transitioning .site-theme,
-    html.theme-transitioning .site-theme :not(.ts, .ts *),
     html.fi.theme-transitioning .fi-body,
     html.fi.theme-transitioning .fi-body * {
         transition-duration: 0ms !important;
