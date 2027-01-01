@@ -134,7 +134,7 @@ html.dark .services-page :is([class~="hover:bg-[#f8f9fa]"], [class~="hover:bg-[#
 /* Keep the banner's multiply blend on its original white media backdrop. */
 .theme-hero-media {
     isolation: isolate;
-    background: #fff;
+    background: transparent;
 }
 
 /* Fade storefront surfaces and controls, not every descendant. Text inherits the
