@@ -27,10 +27,10 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('vin_admin_print_scan_dashboard')
-            // Keep Filament's panel palette in the same Noir dark mode without touching vendor assets.
-            ->viteTheme('resources/css/filament/admin/theme.css')
             // Share the storefront preference before Filament loads its own theme assets.
             ->renderHook(PanelsRenderHook::HEAD_START, fn () => view('partials.filament-theme-head'))
+            // Load Noir as an override theme, not as a replacement for Filament's default theme.
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn() => view('partials.filament-theme-styles'))
             ->login()
             ->passwordReset()
             ->profile(EditProfile::class, isSimple: false)
@@ -38,7 +38,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogo(asset('images/logo-horizontal-layout.webp'))
             ->brandLogoHeight('2.5rem')
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::Blue,
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
