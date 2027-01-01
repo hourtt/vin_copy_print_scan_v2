@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
+    @include('partials.theme-head')
     @include("partials.fonts")
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +13,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="antialiased overflow-x-hidden w-full relative bg-white">
+{{-- Scope the storefront dark palette to this page. --}}
+<body class="site-theme antialiased overflow-x-hidden w-full relative bg-white">
     {{-- NAVIGATION --}}
     @include('layouts.navigation')
 
@@ -30,7 +32,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
             {{-- IMAGE GALLERY --}}
             <div class="flex flex-col gap-4">
-                <div class="aspect-[4/3] bg-[#fafafa] rounded-2xl overflow-hidden border border-[#e4e4e7] flex items-center justify-center relative">
+                <div class="theme-media aspect-[4/3] bg-[#fafafa] rounded-2xl overflow-hidden border border-[#e4e4e7] flex items-center justify-center relative">
                     @if ($product->image_url)
                         <img src="{{ $product->image_url ?? asset('images/placeholder-product.jpg')}}" alt="{{ $product->name }}"
                             decoding="async" width="800" height="600"

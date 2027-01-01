@@ -11,6 +11,7 @@ use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -26,6 +27,10 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('vin_admin_print_scan_dashboard')
+            // Keep Filament's panel palette in the same Noir dark mode without touching vendor assets.
+            ->viteTheme('resources/css/filament/admin/theme.css')
+            // Share the storefront preference before Filament loads its own theme assets.
+            ->renderHook(PanelsRenderHook::HEAD_START, fn () => view('partials.filament-theme-head'))
             ->login()
             ->passwordReset()
             ->profile(EditProfile::class, isSimple: false)

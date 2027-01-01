@@ -121,7 +121,7 @@
                             @endforeach
                         </ul>
                         <div class="flex flex-wrap gap-3">
-                            <a href="{{ $section['btn_url'] }}" class="inline-flex items-center gap-2 px-6 py-3 bg-[#1a1a2e] text-white text-sm font-semibold rounded-xl hover:bg-[#2d2d4e] transition-colors duration-200">
+                            <a href="{{ $section['btn_url'] }}" class="inline-flex items-center gap-2 px-6 py-3 theme-primary bg-[#1a1a2e] text-white text-sm font-semibold rounded-xl hover:bg-[#2d2d4e] transition-colors duration-200">
                                 {{ $section['btn_text'] }}
                                 <x-icons.arrow-right class="w-4 h-4" />
                             </a>

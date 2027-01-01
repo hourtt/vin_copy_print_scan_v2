@@ -34,7 +34,7 @@
                     </a>
                     <!-- Secondary Action -->
                     <a href="{{ route('product-catalog.index') }}"
-                        class="inline-flex items-center justify-center px-6 py-3 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition-colors shadow-sm">
+                        class="inline-flex items-center justify-center px-6 py-3 rounded-lg theme-primary bg-blue-600 text-white font-medium hover:bg-blue-700 transition-colors shadow-sm">
                         Product catalog
                     </a>
                 </div>
@@ -55,7 +55,7 @@
             </div>
 
             {{--  RIGHT COLUMN: Frameless image  --}}
-            <div class="relative flex items-center justify-center order-1 md:order-2 pt-10 md:pt-0" aria-hidden="true">
+            <div class="theme-hero-media relative flex items-center justify-center order-1 md:order-2 pt-10 md:pt-0" aria-hidden="true">
                 {{-- Large faint circle — purely decorative breath of colour --}}
                 <div
                     class="absolute inset-0 m-auto rounded-full pointer-events-none w-[85%] aspect-square bg-[radial-gradient(circle,rgba(45,122,106,0.07)_0%,transparent_70%)] blur-[2px]">

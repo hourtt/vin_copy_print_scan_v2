@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
+    @include('partials.theme-head')
     @include("partials.fonts")
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,7 +13,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="antialiased overflow-x-hidden w-full relative bg-white">
+{{-- Scope the storefront dark palette to this page. --}}
+<body class="site-theme antialiased overflow-x-hidden w-full relative bg-white">
     {{-- NAVIGATION --}}
     @include('layouts.navigation')
 

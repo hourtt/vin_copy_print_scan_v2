@@ -31,6 +31,7 @@ use App\Presenters\CategoryGridPresenter;
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
+    @include('partials.theme-head')
     @include("partials.fonts")
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -40,7 +41,8 @@ use App\Presenters\CategoryGridPresenter;
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 </head>
 
-<body class="antialiased bg-white text-[#27272a] overflow-x-hidden">
+{{-- Scope the storefront dark palette to this page. --}}
+<body class="site-theme antialiased bg-white text-[#27272a] overflow-x-hidden">
 
     @include('layouts.navigation')
 

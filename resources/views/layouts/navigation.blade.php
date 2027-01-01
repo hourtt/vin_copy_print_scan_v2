@@ -73,9 +73,10 @@ $initial = $user ? strtoupper(substr(trim((string) $user->first_name), 0, 1)) : 
                 </a>
             </div>
             
-            {{-- RIGHT: Icon + account --}}
-            <div class="ml-auto flex items-center gap-5">
-            
+            {{-- Keep one switch in the header so opening the mobile drawer never hides it. --}}
+            <div class="ml-auto flex shrink-0 items-center gap-2 sm:gap-4 lg:gap-5">
+                <x-theme-switch />
+
                 @if ($isAuth)
                     {{-- Inquiries icon --}}
                     <a href="{{ route('profile.inquiries.index') }}"
@@ -148,7 +149,7 @@ $initial = $user ? strtoupper(substr(trim((string) $user->first_name), 0, 1)) : 
                             Sign In
                         </a>
                         <a href="{{ route('register') }}"
-                            class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-normal text-white transition-all duration-200 hover:brightness-90 bg-[#305CDE] font-['Kantumruy_Pro',sans-serif]">
+                            class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-normal text-white transition-all duration-200 hover:brightness-90 theme-primary bg-[#305CDE] font-['Kantumruy_Pro',sans-serif]">
                             Get Started
                         </a>
                     </div>
@@ -262,7 +263,7 @@ $initial = $user ? strtoupper(substr(trim((string) $user->first_name), 0, 1)) : 
                                 Sign In
                             </a>
                             <a href="{{ route('register') }}"
-                                class="flex-1 text-center px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition-all hover:brightness-90 bg-[#305CDE] font-['Kantumruy_Pro',sans-serif]">
+                                class="flex-1 text-center px-4 py-2.5 rounded-lg text-sm font-semibold text-white transition-all hover:brightness-90 theme-primary bg-[#305CDE] font-['Kantumruy_Pro',sans-serif]">
                                 Get Started
                             </a>
                         </div>

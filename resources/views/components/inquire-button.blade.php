@@ -46,7 +46,7 @@
         <button @click="open()" :disabled="!{{ $isAvailable ? 'true' : 'false' }}"
             class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 min-h-[36px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200
                    {{ $isAvailable
-                       ? 'bg-[#2563EB] text-white hover:brightness-95 active:scale-95'
+                       ? 'theme-primary bg-[#2563EB] text-white hover:brightness-95 active:scale-95'
                        : 'bg-gray-100 text-gray-400 cursor-not-allowed' }}">
             {{-- Telegram Icon --}}
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-telegram"

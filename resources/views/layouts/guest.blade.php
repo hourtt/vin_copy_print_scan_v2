@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
+    @include('partials.theme-head')
     @include("partials.fonts")
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,8 +23,13 @@
 {{-- *Default value for using in Login & Signup page [Pasts the title and subtitle inside the x-guest-layout]* --}}
 @props(['title' => 'Welcome back','subtitle'=>'Sign in to manage your printing order and tracking your data'])
 
-<body class="font-sans text-gray-900 antialiased">
-    <div class="min-h-screen flex flex-col justify-center items-center p-5 bg-gray-100">
+{{-- Scope the storefront dark palette to this page. --}}
+<body class="site-theme font-sans text-gray-900 antialiased">
+    <div class="theme-canvas min-h-screen flex flex-col justify-center items-center p-5 bg-gray-100">
+        {{-- Keep the control outside the auth card and in flow on small screens. --}}
+        <div class="self-end">
+            <x-theme-switch />
+        </div>
         <div class="mt-6 text-center">
             <div class="inline-flex items-center gap-3 text-xl font-medium px-3 py-1 rounded-fill mb-3">
                 <x-application-logo class="w-20 h-20 fill-current text-gray-500 rounded-fill" />

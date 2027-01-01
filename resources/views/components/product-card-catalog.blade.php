@@ -11,7 +11,7 @@
 
     <!-- Image Container -->
     <div
-        class="relative w-full aspect-[4/3] bg-slate-50 rounded-lg overflow-hidden flex items-center justify-center mb-2 sm:mb-3">
+        class="relative w-full theme-media aspect-[4/3] bg-slate-50 rounded-lg overflow-hidden flex items-center justify-center mb-2 sm:mb-3">
         <!-- Stock Badge -->
         <span class="absolute top-1.5 left-1.5 max-w-[55%] truncate text-[9px] font-bold px-1.5 py-0.5 rounded-md z-10 whitespace-nowrap sm:top-2 sm:left-2 sm:max-w-none sm:text-[10px] sm:px-2 {{ $stock['badgeBg'] ?? 'bg-gray-100 text-gray-800' }}">
             {{ $stock['label'] ?? 'In Stock' }}

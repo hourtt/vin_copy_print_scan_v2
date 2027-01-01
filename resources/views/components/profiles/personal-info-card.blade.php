@@ -63,7 +63,7 @@
                 </div>
                 <div class="flex items-center gap-3 mt-2">
                     <button type="submit"
-                        class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">Save</button>
+                        class="px-4 py-2 theme-primary bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">Save</button>
                     <button type="button"
                         class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50 transition-colors"
                         onclick="ieClose('name')">Cancel</button>
@@ -135,7 +135,7 @@
                 </div>
                 <div class="flex items-center gap-3 mt-2">
                     <button type="submit"
-                        class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">Save</button>
+                        class="px-4 py-2 theme-primary bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">Save</button>
                     <button type="button"
                         class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50 transition-colors"
                         onclick="ieClose('email')">Cancel</button>
