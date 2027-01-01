@@ -16,7 +16,7 @@
                 <p class="text-[#6B6B6B] font-medium">No inquiries yet.</p>
                 <p class="text-sm text-[#9A9A96] mt-1">Browse our products and tap the Inquire button to get started.</p>
                 <a href="{{ route('dashboard') }}"
-                   class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#2563EB] hover:brightness-95 transition-all">
+                   class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 rounded-xl text-sm font-semibold text-white theme-primary bg-[#2563EB] hover:brightness-95 transition-all">
                     Browse Products
                 </a>
             </div>

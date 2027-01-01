@@ -103,7 +103,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-3 mt-2">
                         <div class="flex items-center gap-3">
                             <button type="submit"
-                                class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">
+                                class="px-4 py-2 theme-primary bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">
                                 {{ __('Save Password') }}
                             </button>
                             <button type="button" @click="editing = false"

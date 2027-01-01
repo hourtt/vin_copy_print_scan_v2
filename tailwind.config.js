@@ -3,6 +3,8 @@ import forms from "@tailwindcss/forms";
 
 /** @type {import('tailwindcss').Config} */
 export default {
+    // Tailwind 3.4: dark utilities follow the .dark class applied in the head.
+    darkMode: 'selector',
     content: ["./resources/views/**/*.blade.php", "./resources/js/**/*.js"],
 
     theme: {

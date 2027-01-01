@@ -2,6 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
+    @include('partials.theme-head')
     @include("partials.fonts")
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,7 +12,8 @@
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 </head>
 
-<body class="antialiased bg-white text-[#27272a] overflow-x-hidden min-h-screen flex flex-col">
+{{-- Scope the storefront dark palette to this page. --}}
+<body class="site-theme antialiased bg-white text-[#27272a] overflow-x-hidden min-h-screen flex flex-col">
     @include('layouts.navigation')
 
     <div class="max-w-[1280px] w-full mx-auto px-6 pt-8">
@@ -84,7 +86,7 @@
                 <p class="text-lg font-medium text-[#27272a]">No printer models matched your search.</p>
                 <p class="text-sm text-[#71717a] mt-2">Try clearing your filter or browsing our full catalog.</p>
                 <a href="{{ route('compatibility.index') }}"
-                   class="inline-flex items-center mt-5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-[#2563EB] hover:brightness-95 transition-all">
+                   class="inline-flex items-center mt-5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white theme-primary bg-[#2563EB] hover:brightness-95 transition-all">
                     Reset Filters
                 </a>
             </div>

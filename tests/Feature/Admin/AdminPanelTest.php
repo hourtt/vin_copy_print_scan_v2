@@ -47,6 +47,22 @@ class AdminPanelTest extends TestCase
         $response->assertRedirect('/vin_admin_print_scan_dashboard/login');
     }
 
+    public function test_admin_pages_load_the_default_filament_stylesheet(): void
+    {
+        // An override-only Vite theme would remove the stylesheet needed by Filament's layout.
+        $panel = Filament::getPanel('admin');
+        $this->assertNull($panel->getViteTheme());
+        $stylesheet = $panel->getDefaultTheme()->getHref();
+
+        $this->get('/vin_admin_print_scan_dashboard/login')
+            ->assertOk()
+            ->assertSee($stylesheet);
+
+        $this->actingAs($this->admin)->get('/vin_admin_print_scan_dashboard')
+            ->assertOk()
+            ->assertSee($stylesheet);
+    }
+
     public function test_admin_filament_breadcrumbs_are_disabled_globally(): void
     {
         $this->assertFalse(Filament::getPanel('admin')->hasBreadcrumbs());
