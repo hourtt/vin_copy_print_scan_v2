@@ -1,9 +1,13 @@
 {{-- The early head script owns the preference; every copy listens to its updates. --}}
-<button type="button" class="ts" role="switch" aria-label="{{ __('Dark mode') }}"
-    x-data="{ dark: window.siteTheme.current() === 'dark' }"
-    :aria-checked="dark.toString()"
-    @click="window.siteTheme.set(dark ? 'light' : 'dark', { animate: true })"
-    @site-theme-changed.window="dark = $event.detail === 'dark'">
+<div class="ts" role="group" aria-label="{{ __('Color theme') }}"
+    x-data="{ theme: window.siteTheme.current() }"
+    @site-theme-changed.window="theme = $event.detail">
+    {{-- Keep both targets fixed while the decorative knob and icons move underneath. --}}
+    @foreach (['light' => __('Light mode'), 'dark' => __('Dark mode')] as $mode => $label)
+        <button type="button" class="ts-target" aria-label="{{ $label }}"
+            :aria-pressed="theme === '{{ $mode }}'" :aria-disabled="theme === '{{ $mode }}'"
+            @click="if (theme !== '{{ $mode }}') window.siteTheme.select('{{ $mode }}')"></button>
+    @endforeach
     {{-- grey icons on the track, then the blue knob that reveals white icons --}}
     @foreach (['ts-base', 'ts-knob'] as $layer)
         <span class="ts-layer {{ $layer }}" aria-hidden="true">
@@ -16,7 +20,7 @@
             </svg>
         </span>
     @endforeach
-</button>
+</div>
 
 @once
 <style>
@@ -25,14 +29,17 @@
 
     /* Keep the 40px track centered inside a 44px touch target. */
     .ts { position: relative; width: 72px; height: 44px; flex: none; padding: 0; border: 0;
-        border-radius: 99px; cursor: pointer; }
-    .ts:focus-visible { outline: 2px solid #0150f5; outline-offset: 3px; }
-    .ts-layer { position: absolute; inset: 2px 0; border-radius: inherit; }
+        border-radius: 99px; }
+    .ts-target { position: absolute; inset-block: 0; left: 0; z-index: 1; width: 50%; cursor: pointer; }
+    .ts-target + .ts-target { left: 50%; }
+    .ts-target[aria-disabled="true"] { cursor: default; }
+    .ts-target:focus-visible { border-radius: 99px; outline: 2px solid #0150f5; outline-offset: 2px; }
+    .ts-layer { position: absolute; inset: 2px 0; border-radius: inherit; pointer-events: none; }
     .ts-base { background: #fdfdfd; box-shadow: 0 8px 20px rgb(30 60 110 / .15);
-        transition: background-color .5s; }
+        transition: background-color 180ms; }
     .ts-layer svg { position: absolute; top: 11px; width: 18px; height: 18px;
         transform-origin: center;
-        transition: transform .6s cubic-bezier(.65, 0, .35, 1); }
+        transition: transform 240ms cubic-bezier(.65, 0, .35, 1); }
     .ts-sun { left: 11px; }
     .ts-moon { left: 43px; }
     /* The inactive icon lives on the track, outside the clipped white icon layer. */
@@ -41,13 +48,13 @@
     /* the edge facing the direction of travel moves first, the other follows */
     .ts-knob { color: #fff; background: #0150f5; --ts-l: 6px; --ts-r: 38px;
         clip-path: inset(6px var(--ts-r) 6px var(--ts-l) round 14px);
-        transition: --ts-l .35s cubic-bezier(.65, 0, .35, 1),
-                    --ts-r .35s cubic-bezier(.65, 0, .35, 1) .22s; }
+        transition: --ts-l 160ms cubic-bezier(.65, 0, .35, 1),
+                    --ts-r 160ms cubic-bezier(.65, 0, .35, 1) 60ms; }
 
     .dark .ts-base { color: #d4d4d4; background: #141414; box-shadow: 0 8px 20px rgb(0 0 0 / .3); }
     .dark .ts-knob { --ts-l: 38px; --ts-r: 6px;
-        transition: --ts-l .35s cubic-bezier(.65, 0, .35, 1) .22s,
-                    --ts-r .35s cubic-bezier(.65, 0, .35, 1); }
+        transition: --ts-l 160ms cubic-bezier(.65, 0, .35, 1) 60ms,
+                    --ts-r 160ms cubic-bezier(.65, 0, .35, 1); }
     .dark .ts-sun { transform: rotate(180deg); }
     .dark .ts-moon { transform: rotate(-20deg); }
 
