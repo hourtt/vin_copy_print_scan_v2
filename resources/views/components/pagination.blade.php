@@ -39,7 +39,7 @@
 @endphp
 
 @if ($paginator->hasPages())
-    <nav aria-label="Pagination" class="w-full flex justify-center items-center">
+    <nav aria-label="{{ __('storefront.pagination') }}" class="w-full flex justify-center items-center">
 
         {{-- MOBILE --}}
         <div class="flex sm:hidden items-center justify-center gap-3 flex-wrap">
@@ -50,7 +50,7 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
-                    Prev
+                    {{ __('storefront.prev') }}
                 </span>
             @else
                 <a href="{{ $paginator->previousPageUrl() }}" rel="prev"
@@ -60,14 +60,13 @@
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
-                    Prev
+                    {{ __('storefront.prev') }}
                 </a>
             @endif
 
             {{-- Page indicator --}}
             <span class="text-sm font-medium text-[#495057]">
-                Page <span class="font-bold text-[#212529]">{{ $paginator->currentPage() }}</span>
-                of <span class="font-bold text-[#212529]">{{ $paginator->lastPage() }}</span>
+                {{ __('storefront.page_of', ['page' => $paginator->currentPage(), 'pages' => $paginator->lastPage()]) }}
             </span>
 
             {{-- Next --}}
@@ -76,7 +75,7 @@
                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium
                           bg-white text-[#212529] border border-[#dee2e6] transition-colors
                           hover:bg-[#f8f9fa] hover:border-[#0056b3] active:bg-[#e9ecef]">
-                    Next
+                    {{ __('storefront.next') }}
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
@@ -84,7 +83,7 @@
             @else
                 <span class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg text-sm font-medium
                              bg-[#f8f9fa] text-[#adb5bd] border border-[#dee2e6] cursor-not-allowed select-none">
-                    Next
+                    {{ __('storefront.next') }}
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
                     </svg>
@@ -98,7 +97,7 @@
             {{-- Previous Arrow --}}
             <li>
                 @if ($paginator->onFirstPage())
-                    <span aria-disabled="true" aria-label="Previous"
+                    <span aria-disabled="true" aria-label="{{ __('storefront.previous') }}"
                           class="w-10 h-10 flex items-center justify-center rounded-lg text-sm
                                  bg-[#f8f9fa] text-[#adb5bd] border border-[#dee2e6] cursor-not-allowed opacity-50 select-none">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -106,7 +105,7 @@
                         </svg>
                     </span>
                 @else
-                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="Previous"
+                    <a href="{{ $paginator->previousPageUrl() }}" rel="prev" aria-label="{{ __('storefront.previous') }}"
                        class="w-10 h-10 flex items-center justify-center rounded-lg text-sm font-medium
                               bg-white text-[#212529] border border-[#dee2e6] transition-colors
                               hover:bg-[#f8f9fa] hover:border-[#0056b3] active:bg-[#e9ecef]">
@@ -156,7 +155,7 @@
             {{-- Next Arrow --}}
             <li>
                 @if ($paginator->hasMorePages())
-                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="Next"
+                    <a href="{{ $paginator->nextPageUrl() }}" rel="next" aria-label="{{ __('storefront.next') }}"
                        class="w-10 h-10 flex items-center justify-center rounded-lg text-sm font-medium
                               bg-white text-[#212529] border border-[#dee2e6] transition-colors
                               hover:bg-[#f8f9fa] hover:border-[#0056b3] active:bg-[#e9ecef]">
@@ -165,7 +164,7 @@
                         </svg>
                     </a>
                 @else
-                    <span aria-disabled="true" aria-label="Next"
+                    <span aria-disabled="true" aria-label="{{ __('storefront.next') }}"
                           class="w-10 h-10 flex items-center justify-center rounded-lg text-sm
                                  bg-[#f8f9fa] text-[#adb5bd] border border-[#dee2e6] cursor-not-allowed opacity-50 select-none">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">

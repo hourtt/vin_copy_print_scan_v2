@@ -76,6 +76,10 @@ class CatalogPaginationService
             return CatalogContinuationFailure::UnavailableSnapshot;
         }
 
+        if (($snapshot['locale'] ?? null) !== app()->getLocale()) {
+            return CatalogContinuationFailure::UnavailableSnapshot;
+        }
+
         $perPage = $this->batchSize($categoryId !== null, $requestedSize);
         $entries = $snapshot['sections'][$categoryId ?? 0] ?? [];
         if ($snapshot['filters'] !== $filters || $snapshot['perPage'] !== $perPage || $position >= count($entries)) {

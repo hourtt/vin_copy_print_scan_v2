@@ -9,7 +9,7 @@
         @include('components.product-listing.product-grid', [
             'products' => $products,
             'card'     => 'components.product-card',    // view rendered per product
-            'cardData' => ['showBadge' => 'Featured'],  // extra props for that card
+            'cardData' => ['showBadge' => __('storefront.featured')],  // extra props for that card
             'gap'      => 'default',                    // 'default' | 'catalog'
             'gridAttributes' => 'data-category-grid',   // extra attributes on the container
         ])

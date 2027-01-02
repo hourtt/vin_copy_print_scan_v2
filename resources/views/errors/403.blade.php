@@ -6,7 +6,7 @@
     @include("partials.fonts")
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>403 - Forbidden | {{ config('app.name', 'Vin Copy Print Scan') }}</title>
+    <title>{{ __('storefront.forbidden') }} | {{ config('app.name', 'Vin Copy Print Scan') }}</title>
 
     <!-- Fonts -->
 
@@ -25,7 +25,7 @@
 
         <!-- Illustration Card -->
         <div class="relative w-full max-w-md sm:max-w-lg mb-8 overflow-hidden rounded-2xl shadow-xl shadow-slate-200/80 border border-slate-100 bg-white p-2">
-            <img src="{{ asset('images/403-forbidden.jpg') }}" alt="403 Forbidden - Restricted Access"
+            <img src="{{ asset('images/403-forbidden.jpg') }}" alt="{{ __('storefront.forbidden_image') }}"
                 width="1200" height="896"
                 class="w-full h-auto object-cover rounded-2xl select-none" loading="eager" decoding="async" />
         </div>
@@ -33,11 +33,11 @@
         <!-- Headings & Content -->
         <div class="space-y-3 max-w-lg px-4">
             <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-                Bro....
+                {{ __('storefront.restricted_access') }}
             </h1>
 
             <p class="text-slate-600 text-base sm:text-lg leading-relaxed">
-                The page you're trying to access has restricted access. Please refer to your system administrator.
+                {{ __('storefront.restricted_help') }}
             </p>
 
             @auth
@@ -45,8 +45,8 @@
                     <div
                         class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200">
                         <span class="w-2 h-2 rounded-full bg-amber-500"></span>
-                        <span>Logged in as: <strong class="text-slate-800">{{ auth()->user()->email }}</strong>
-                            ({{ ucfirst(auth()->user()->role ?? 'Customer') }})</span>
+                        <span>{{ __('storefront.signed_in_as') }} <strong class="text-slate-800">{{ auth()->user()->email }}</strong>
+                            ({{ auth()->user()->role ? ucfirst(auth()->user()->role) : __('storefront.customer') }})</span>
                     </div>
                 </div>
             @endauth
@@ -62,7 +62,7 @@
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
                 </svg>
-                Go Back
+                {{ __('storefront.go_back') }}
             </button>
         </div>
 

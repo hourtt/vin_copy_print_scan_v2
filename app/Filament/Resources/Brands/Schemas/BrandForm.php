@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Brands\Schemas;
 
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
+use Filament\Resources\Pages\CreateRecord;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 use Filament\Schemas\Components\Utilities\Get;
@@ -14,14 +15,19 @@ class BrandForm
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->required()
+                    ->label(__('admin.name'))
+                    ->required(fn ($livewire): bool => $livewire instanceof CreateRecord)
+                    ->helperText(fn ($livewire): ?string => $livewire->activeLocale !== 'en'
+                        ? __('admin.translation_fallback')
+                        : (is_a($livewire, CreateRecord::class) ? __('admin.english_creation') : null))
                     ->maxLength(255),
                 TextInput::make('slug')
+                    ->label(__('admin.slug'))
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
                 FileUpload::make('logo')
-                    ->label('Brand logo')
+                    ->label(__('admin.brand_logo'))
                     ->image()
                     ->disk('supabase')
                     ->directory(function (Get $get): string {

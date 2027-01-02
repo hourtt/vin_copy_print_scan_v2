@@ -28,10 +28,10 @@
 
             validatePhone(number) {
                 if (!number.trim()) {
-                    return 'Please enter your phone number';
+                    return @js(__('storefront.phone_required'));
                 }
                 if (!/^\+855[1-9]\d{7,8}$/.test(this.normalizePhone(number))) {
-                    return 'Please enter a valid Cambodian phone number (for example, 012 345 678)';
+                    return @js(__('storefront.phone_invalid'));
                 }
                 return null;
             },
@@ -60,7 +60,7 @@
 
                     if (!res.ok) {
                         const data = await res.json();
-                        throw new Error(data.message || 'Failed to save phone number');
+                        throw new Error(data.message || @js(__('storefront.phone_save_failed')));
                     }
 
                     // Success
@@ -84,29 +84,29 @@
                 </svg>
             </div>
             <div>
-                <h3 class="text-xl font-bold text-[#0D0D0B]">One more step</h3>
-                <p class="text-sm text-[#6B6B6B]">Add your phone number to continue.</p>
+                <h3 class="text-xl font-bold text-[#0D0D0B]">{{ __('storefront.one_more_step') }}</h3>
+                <p class="text-sm text-[#6B6B6B]">{{ __('storefront.add_phone_to_continue') }}</p>
             </div>
         </div>
 
         <p class="text-sm text-[#6B6B6B] mb-6">
-            Your phone number helps the owner respond to you faster via Telegram.
+            {{ __('storefront.phone_prompt_help') }}
         </p>
 
         <div class="space-y-4">
             <div>
-                <label for="phone" class="block text-sm font-medium text-gray-700">Phone Number</label>
+                <label for="phone" class="block text-sm font-medium text-gray-700">{{ __('storefront.phone_number') }}</label>
                 <input type="tel" id="phone" x-model="phoneNumber" x-ref="phoneInput" @input="sanitizeInput()" @keydown.enter="save()"
                     inputmode="tel" maxlength="20"
                     class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-[#2563EB] focus:ring-[#2563EB] sm:text-sm"
-                    placeholder="e.g. 012 345 678">
+                    placeholder="{{ __('storefront.phone_example') }}">
                 <p x-show="error" x-text="error" class="mt-2 text-sm text-red-600" x-cloak></p>
             </div>
 
             <div class="flex justify-end gap-3 mt-6">
                 <button type="button" @click="$dispatch('close-modal', 'phone-prompt')"
                     class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2563EB]">
-                    Cancel
+                    {{ __('storefront.cancel') }}
                 </button>
                 <button type="button" @click="save()" :disabled="loading"
                     class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white theme-primary bg-[#2563EB] border border-transparent rounded-lg hover:bg-[#1d4ed8] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2563EB] disabled:opacity-50 disabled:cursor-not-allowed">
@@ -115,7 +115,7 @@
                         </circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                     </svg>
-                    Save & Continue
+                    {{ __('storefront.save_continue') }}
                 </button>
             </div>
         </div>

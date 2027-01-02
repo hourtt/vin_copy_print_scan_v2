@@ -16,10 +16,23 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Support\HtmlString;
+use LaraZeus\SpatieTranslatable\Resources\Concerns\Translatable;
 
 class ProductResource extends Resource
 {
+    use Translatable;
+
     protected static ?string $model = Product::class;
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.product.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.product.plural');
+    }
 
     public static function getNavigationIcon(): string|BackedEnum|Htmlable|null
     {

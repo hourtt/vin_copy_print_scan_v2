@@ -1,19 +1,19 @@
 <x-category-layout
-    title="Printers"
-    heading="Printers"
-    subheading="Find the perfect printer for your home or office"
+    :title="__('storefront.printers')"
+    :heading="__('storefront.printers')"
+    :subheading="__('storefront.printers_intro')"
     searchId="printer-search"
-    searchPlaceholder="Search by name, model, description…"
-    searchAriaLabel="Search printers"
+    :searchPlaceholder="__('storefront.search_printer_details')"
+    :searchAriaLabel="__('storefront.search_printers_aria')"
     :sortOptions="[
-        'default' => 'Sort: Default',
-        'price_asc' => 'Price: Low → High',
-        'price_desc' => 'Price: High → Low',
-        'year-desc' => 'Newest Model First',
-        'name-asc' => 'Name A → Z',
-        'stock-desc' => 'Most in Stock',
+        'default' => __('storefront.sort_default'),
+        'price_asc' => __('storefront.sort_price_asc'),
+        'price_desc' => __('storefront.sort_price_desc'),
+        'year-desc' => __('storefront.sort_model_desc'),
+        'name-asc' => __('storefront.sort_name_asc'),
+        'stock-desc' => __('storefront.sort_stock_desc'),
     ]"
-    sortLabel="Sort printers"
+    :sortLabel="__('storefront.sort_printers')"
     :items="$items"
     :brands="$brands"
     :products="$products"

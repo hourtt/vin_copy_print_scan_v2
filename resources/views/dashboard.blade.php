@@ -24,17 +24,17 @@
     {{-- POPULAR PRODUCTS --}}
     @if(isset($popular) && $popular->count())
         @include('components.dashboard.product-carousel', [
-            'title' => 'Popular Products',
+            'title' => __('storefront.popular_products'),
             'products' => $popular,
             'viewAllRoute' => route('product-catalog.index'),
-            'badge' => 'Popular',
+            'badge' => __('storefront.popular'),
         ])
     @endif
 
     {{-- NEW ARRIVALS --}}
     @if(isset($newArrivals) && $newArrivals->count())
         @include('components.dashboard.product-grid-section', [
-            'title' => 'New Arrivals',
+            'title' => __('storefront.new_arrivals'),
             'products' => $newArrivals,
             'viewAllRoute' => route('product-catalog.index'),
             'columns' => 4,
@@ -44,10 +44,10 @@
     {{-- HOT SALE --}}
     @if(isset($hotSale) && $hotSale->count())
         @include('components.dashboard.product-carousel', [
-            'title' => 'Hot Sale',
+            'title' => __('storefront.hot_sale'),
             'products' => $hotSale,
             'viewAllRoute' => route('product-catalog.index'),
-            'badge' => 'Sale',
+            'badge' => __('storefront.sale'),
         ])
     @endif
 

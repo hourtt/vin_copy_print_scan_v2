@@ -1,38 +1,38 @@
-<x-guest-layout title="Create an account" subtitle="Sign up to start explore and ordering our printing services">
+<x-guest-layout :title="__('storefront.create_account')" :subtitle="__('storefront.register_intro')">
     <form method="POST" action="{{ route('register') }}">
         @csrf
 
         <div class="grid grid-cols-2 gap-3">
             {{-- First Name & Last Name --}}
             <div>
-                <x-floating-input id="first_name" name="first_name" type="text" label="First Name" :value="old('first_name')"
+                <x-floating-input id="first_name" name="first_name" type="text" :label="__('storefront.first_name')" :value="old('first_name')"
                     required autofocus />
                 <x-input-error :messages="$errors->get('first_name')" class="mt-2" />
             </div>
 
             <div>
-                <x-floating-input id="last_name" name="last_name" type="text" label="Last Name" :value="old('last_name')"
+                <x-floating-input id="last_name" name="last_name" type="text" :label="__('storefront.last_name')" :value="old('last_name')"
                     required autocomplete="last_name" />
                 <x-input-error :messages="$errors->get('last_name')" class="mt-2" />
             </div>
 
             {{-- Email (full width) --}}
             <div class="col-span-2">
-                <x-floating-input id="email" name="email" type="email" label="Email" :value="old('email')" required
+                <x-floating-input id="email" name="email" type="email" :label="__('storefront.email')" :value="old('email')" required
                     autocomplete="username" />
                 <x-input-error :messages="$errors->get('email')" class="mt-2" />
             </div>
 
             {{-- Password & Confirm Password --}}
             <div>
-                <x-floating-input id="password" name="password" type="password" label="Password" required
+                <x-floating-input id="password" name="password" type="password" :label="__('storefront.password')" required
                     autocomplete="new-password" />
                 <x-input-error :messages="$errors->get('password')" class="mt-2" />
             </div>
 
             <div>
                 <x-floating-input id="password_confirmation" name="password_confirmation" type="password"
-                    label="Confirm Password" required autocomplete="new-password" />
+                    :label="__('storefront.confirm_password')" required autocomplete="new-password" />
                 <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
             </div>
         </div>
@@ -42,24 +42,24 @@
             <label for="remember_me" class="inline-flex items-center">
                 <input id="remember_me" type="checkbox"
                     class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
+                <span class="ms-2 text-sm text-gray-600">{{ __('storefront.remember_me') }}</span>
             </label>
         </div>
 
         {{-- Register button --}}
         <div class="mt-4">
             <x-primary-button class="w-full justify-center">
-                {{ __('Register') }}
+                {{ __('storefront.register') }}
             </x-primary-button>
         </div>
 
         {{-- Already registered link --}}
         @if (Route::has('login'))
             <div class="mt-4 text-center text-sm text-gray-600 capitalize">
-                {{ __('Already registered?') }}
+                {{ __('storefront.already_registered') }}
                 <a class="hover:text-blue-900 transition-colors rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 text-blue-600"
                     href="{{ route('login') }}">
-                    {{ __('Sign in') }}
+                    {{ __('storefront.sign_in') }}
                 </a>
             </div>
         @endif
@@ -68,7 +68,7 @@
 
     <div class="mt-6 flex items-center justify-between">
         <span class="w-1/5 border-b border-gray-300 lg:w-1/4"></span>
-        <span class="text-xs text-center text-gray-500 capitalize">or continue with</span>
+        <span class="text-xs text-center text-gray-500 capitalize">{{ __('storefront.continue_with') }}</span>
         <span class="w-1/5 border-b border-gray-300 lg:w-1/4"></span>
     </div>
 

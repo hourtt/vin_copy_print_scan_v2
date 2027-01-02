@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Models\Brand;
+use App\Services\Catalog\LocalizedCatalogCache;
 use Illuminate\Support\Facades\Cache;
 
 class BrandObserver
@@ -29,13 +30,13 @@ class BrandObserver
     private function flushBrandCaches(Brand $brand): void
     {
         Cache::forget(config('catalog.cache.keys.homepage_curated', 'homepage_curated_products'));
-        Cache::forget(config('catalog.cache.keys.catalog_categories', 'catalog_categories_list'));
-        Cache::forget('printer_brands_list');
+        LocalizedCatalogCache::forget(config('catalog.cache.keys.catalog_categories', 'catalog_categories_list'));
+        LocalizedCatalogCache::forget('printer_brands_list');
 
         $prefix = (string) config('catalog.cache.keys.category_brands_prefix', 'category_brands_');
         $categoryIds = $brand->products()->distinct()->pluck('category_id')->filter()->all();
         foreach ($categoryIds as $catId) {
-            Cache::forget("{$prefix}{$catId}");
+            LocalizedCatalogCache::forget("{$prefix}{$catId}");
         }
     }
 }

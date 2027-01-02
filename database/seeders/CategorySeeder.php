@@ -52,6 +52,8 @@ class CategorySeeder extends Seeder
         ];
 
         foreach ($categories as $category) {
+            $category['name'] = ['en' => $category['name']];
+            $category['description'] = ['en' => $category['description']];
             Category::firstOrCreate(['slug' => $category['slug']], $category);
         }
     }
