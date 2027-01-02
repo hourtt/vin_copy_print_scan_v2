@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'language' => 'Language',
+    'home' => 'Home',
+    'products' => 'Products',
+    'printers' => 'Printers',
+    'toners' => 'Toners',
+    'ink_cartridges' => 'Ink Cartridges',
+    'papers' => 'Papers',
+    'find_printer' => 'Find by Printer',
+    'services' => 'Services',
+    'catalog' => 'Catalog',
+    'profile' => 'Profile',
+    'logout' => 'Log Out',
+    'sign_in' => 'Sign In',
+    'get_started' => 'Get Started',
+    'my_inquiries' => 'My Inquiries',
+    'account_menu' => 'Account menu',
+    'toggle_menu' => 'Toggle menu',
+    'theme' => 'Color theme',
+    'light_mode' => 'Light mode',
+    'dark_mode' => 'Dark mode',
+    'cancel' => 'Cancel',
+    'logout_confirmation' => 'Are you sure you want to log out?',
+];

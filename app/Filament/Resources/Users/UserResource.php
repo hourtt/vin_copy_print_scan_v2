@@ -19,13 +19,17 @@ class UserResource extends Resource
 {
     protected static ?string $model = User::class;
 
-    protected static ?string $modelLabel = 'Customer';
-
-    protected static ?string $pluralModelLabel = 'Customers';
-
-    protected static ?string $navigationLabel = 'Customers';
-
     protected static ?string $slug = 'customers';
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.user.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.user.plural');
+    }
 
     public static function canCreate(): bool
     {

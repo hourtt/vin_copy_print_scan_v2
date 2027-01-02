@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Products\Schemas;
 
+use App\Filament\Support\CatalogLabels;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\PrinterModel;
@@ -12,6 +13,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Resources\Pages\CreateRecord;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -21,46 +23,56 @@ class ProductForm
     {
         return $schema
             ->components([
-                Select::make('category_id')
-                    ->relationship('category', 'name')
+                CatalogLabels::relationship(Select::make('category_id'), 'category')
+                    ->label(__('admin.category'))
                     ->searchable()
                     ->live()
                     ->required(),
-                Select::make('brand_id')
-                    ->relationship('brand', 'name')
+                CatalogLabels::relationship(Select::make('brand_id'), 'brand')
+                    ->label(__('admin.brand'))
                     ->searchable()
                     ->live()
                     ->required(),
                 TextInput::make('name')
-                    ->required(),
+                    ->label(__('admin.name'))
+                    ->required(fn ($livewire): bool => $livewire instanceof CreateRecord)
+                    ->helperText(fn ($livewire): ?string => $livewire->activeLocale !== 'en'
+                        ? __('admin.translation_fallback')
+                        : (is_a($livewire, CreateRecord::class) ? __('admin.english_creation') : null)),
                 TextInput::make('slug')
+                    ->label(__('admin.slug'))
                     ->required(),
                 Textarea::make('description')
+                    ->label(__('admin.description'))
+                    ->helperText(fn ($livewire): ?string => $livewire->activeLocale === 'en' ? null : __('admin.translation_description_fallback'))
                     ->default(null)
                     ->columnSpanFull(),
                 TextInput::make('price')
+                    ->label(__('admin.price'))
                     ->required()
                     ->numeric()
                     ->prefix('$'),
                 TextInput::make('discount_price')
-                    ->label('Sale price (optional)')
+                    ->label(__('admin.sale_price_optional'))
                     ->numeric()
                     ->minValue(0)
                     ->default(null)
-                    ->placeholder('0 or leave blank for no discount')
-                    ->helperText('Final sale price (must be below Price, e.g. 650). Enter 0 or leave blank for no discount.')
+                    ->placeholder(__('admin.no_discount_hint'))
+                    ->helperText(__('admin.sale_hint'))
                     ->dehydrateStateUsing(fn ($state) => filled($state) && (float) $state > 0 ? $state : null)
                     ->prefix('$'),
                 TextInput::make('stock')
+                    ->label(__('admin.stock'))
                     ->required()
                     ->numeric()
                     ->default(0),
                 TextInput::make('sales_count')
+                    ->label(__('admin.units_sold'))
                     ->required()
                     ->numeric()
                     ->default(0),
                 FileUpload::make('image')
-                    ->label('Product Image')
+                    ->label(__('admin.product_image'))
                     ->image()
                     ->disk('supabase')
                     ->directory(function (Get $get): string {
@@ -82,7 +94,7 @@ class ProductForm
                         'image/webp',
                     ])
                     ->helperText(
-                        'Images are stored using the category and brand folders.'
+                        __('admin.image_folders')
                     ),
                 Select::make('compatibleModels')
                     ->relationship(
@@ -93,14 +105,16 @@ class ProductForm
                     ->getOptionLabelFromRecordUsing(fn (PrinterModel $record): string => $record->full_name ?: $record->model_name)
                     ->multiple()
                     ->searchable()
-                    ->label('Compatible Printer Models')
-                    ->helperText('Link toners or ink cartridges to the printer models they fit.')
+                    ->label(__('admin.compatible_printer_models'))
+                    ->helperText(__('admin.compatible_models_hint'))
                     ->columnSpanFull(),
                 KeyValue::make('specifications')
-                    ->keyLabel('Specification')
-                    ->valueLabel('Value')
+                    ->label(__('admin.specifications'))
+                    ->keyLabel(__('admin.specification'))
+                    ->valueLabel(__('admin.value'))
                     ->columnSpanFull(),
                 Toggle::make('is_featured')
+                    ->label(__('admin.featured'))
                     ->required(),
             ]);
     }

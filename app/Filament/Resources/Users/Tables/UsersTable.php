@@ -17,32 +17,32 @@ class UsersTable
         return $table
             ->columns([
                 TextColumn::make('first_name')
-                    ->label('First Name')
+                    ->label(__('admin.first_name'))
                     ->searchable()
-                    ->placeholder('N/A')
+                    ->placeholder(__('admin.not_available'))
                     ->alignCenter(),
                 TextColumn::make('last_name')
-                    ->label('Last Name')
+                    ->label(__('admin.last_name'))
                     ->searchable()
-                    ->placeholder('N/A')
+                    ->placeholder(__('admin.not_available'))
                     ->alignCenter(),
                 TextColumn::make('email')
-                    ->label('Email Address')
+                    ->label(__('admin.email_address'))
                     ->searchable()
-                    ->placeholder('N/A')
+                    ->placeholder(__('admin.not_available'))
                     ->alignCenter(),
                 TextColumn::make('phone_number')
-                    ->label('Phone Number')
+                    ->label(__('admin.phone_number'))
                     ->searchable()
-                    ->placeholder('N/A')
+                    ->placeholder(__('admin.not_available'))
                     ->alignCenter(),
                 ImageColumn::make('profile_image')
-                    ->label('Avatar')
+                    ->label(__('admin.avatar'))
                     ->circular()
                     ->alignCenter()
                     ->getStateUsing(fn(User $record): string => $record->profile_image_url),
                 IconColumn::make('is_banned')
-                    ->label('Banned')
+                    ->label(__('admin.banned'))
                     ->boolean()
                     ->trueIcon('heroicon-o-no-symbol')
                     ->falseIcon('heroicon-o-check-circle')
@@ -50,13 +50,13 @@ class UsersTable
                     ->falseColor('success')
                     ->alignCenter(),
                 TextColumn::make('email_verified_at')
-                    ->label('Verified At')
+                    ->label(__('admin.verified_at'))
                     ->dateTime('M d, Y - h:i A', 'Asia/Phnom_Penh')
                     ->sortable()
-                    ->placeholder('Unverified')
+                    ->placeholder(__('admin.unverified'))
                     ->alignCenter(),
                 TextColumn::make('created_at')
-                    ->label('Registered')
+                    ->label(__('admin.registered'))
                     ->dateTime('M d, Y - h:i A', 'Asia/Phnom_Penh')
                     ->sortable()
                     ->alignCenter(),
@@ -66,19 +66,19 @@ class UsersTable
             ])
             ->recordActions([
                 ViewAction::make()
-                    ->modalHeading(fn (User $record): string => "Customer Profile: {$record->first_name} {$record->last_name}")
+                    ->modalHeading(fn (User $record): string => __('admin.customer_profile_heading', ['name' => trim("{$record->first_name} {$record->last_name}")]))
                     ->modalWidth('3xl')
                     ->modalSubmitAction(false)
-                    ->modalCancelActionLabel('Close'),
+                    ->modalCancelActionLabel(__('admin.close')),
                 Action::make('toggleBan')
-                    ->label(fn (User $record): string => $record->is_banned ? 'Unban Customer' : 'Ban Customer')
+                    ->label(fn (User $record): string => $record->is_banned ? __('admin.unban_customer') : __('admin.ban_customer'))
                     ->icon(fn (User $record): string => $record->is_banned ? 'heroicon-o-check-circle' : 'heroicon-o-no-symbol')
                     ->color(fn (User $record): string => $record->is_banned ? 'success' : 'danger')
                     ->requiresConfirmation()
-                    ->modalHeading(fn (User $record): string => $record->is_banned ? 'Unban Customer' : 'Ban Customer')
+                    ->modalHeading(fn (User $record): string => $record->is_banned ? __('admin.unban_customer') : __('admin.ban_customer'))
                     ->modalDescription(fn (User $record): string => $record->is_banned
-                        ? "Are you sure you want to unban {$record->first_name} {$record->last_name}? They will be able to log in and use the website again."
-                        : "Are you sure you want to ban {$record->first_name} {$record->last_name}? They will be immediately blocked and prevented from accessing the website.")
+                        ? __('admin.unban_confirmation', ['name' => trim("{$record->first_name} {$record->last_name}")])
+                        : __('admin.ban_confirmation', ['name' => trim("{$record->first_name} {$record->last_name}")]))
                     ->action(function (User $record): void {
                         // is_banned is not mass-assignable by design.
                         $record->forceFill(['is_banned' => ! $record->is_banned])->save();

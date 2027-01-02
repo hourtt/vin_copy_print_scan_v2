@@ -78,9 +78,15 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => 'en',
 
-    'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
+    'fallback_locale' => 'en',
+
+    'locales' => [
+        'en' => ['label' => 'English', 'short' => 'En', 'icon' => 'en.svg'],
+        'km' => ['label' => 'ខ្មែរ', 'short' => 'Km', 'icon' => 'kh.svg'],
+        'zh_CN' => ['label' => '简体中文', 'short' => 'Zh', 'icon' => 'zh.svg'],
+    ],
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 

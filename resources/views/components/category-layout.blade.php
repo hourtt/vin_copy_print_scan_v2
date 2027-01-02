@@ -3,15 +3,15 @@
     'heading',
     'subheading' => null,
     'searchId' => 'product-search',
-    'searchPlaceholder' => 'Search products...',
+    'searchPlaceholder' => __('storefront.search_products'),
     'searchAriaLabel' => null,
     'sortOptions' => [
-        'default' => 'Sort: Default',
-        'price_asc' => 'Price: Low → High',
-        'price_desc' => 'Price: High → Low',
-        'name-asc' => 'Name A → Z',
+        'default' => __('storefront.sort_default'),
+        'price_asc' => __('storefront.sort_price_asc'),
+        'price_desc' => __('storefront.sort_price_desc'),
+        'name-asc' => __('storefront.sort_name_asc'),
     ],
-    'sortLabel' => 'Sort products',
+    'sortLabel' => __('storefront.sort_products'),
     'items' => [],
     'brands' => [],
     'products',
@@ -93,7 +93,10 @@ use App\Presenters\CategoryGridPresenter;
     <main class="max-w-[1280px] mx-auto px-4 sm:px-6 pb-16">
 
         <p class="text-sm text-[#71717a] mb-6" id="results-count">
-            Showing <strong id="count-num">{{ $products->count() }}</strong> items
+            @php
+                [$beforeCount, $afterCount] = explode(':count', __('storefront.showing_count'), 2);
+            @endphp
+            {{ $beforeCount }}<strong id="count-num">{{ $products->count() }}</strong>{{ $afterCount }}
         </p>
 
         {{-- Product Grid Area --}}
@@ -109,7 +112,7 @@ use App\Presenters\CategoryGridPresenter;
 
             {{-- Empty State (Hidden by default) --}}
             <div id="empty-state" style="display: none;" class="absolute inset-0 z-10 flex flex-col items-center justify-center text-center py-24 text-[#71717a] bg-white">
-                <p class="text-lg">No products found matching your filters.</p>
+                <p class="text-lg">{{ __('storefront.no_products') }}</p>
             </div>
 
             {{-- Product Groups --}}
@@ -129,6 +132,7 @@ use App\Presenters\CategoryGridPresenter;
     </main>
 
     @include('layouts.footer')
+    <div id="aria-announcer" aria-live="polite" class="sr-only" data-message="{{ __('storefront.list_updated') }}"></div>
 </body>
 
 </html>

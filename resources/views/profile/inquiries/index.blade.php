@@ -1,8 +1,8 @@
 <x-app-layout>
     <div class="max-w-4xl mx-auto px-4 py-10">
         <div class="mb-8">
-            <h1 class="font-serif text-2xl font-semibold text-[#0D0D0B]">My Inquiries</h1>
-            <p class="mt-1 text-sm text-[#6B6B6B]">A record of all products you have inquired about.</p>
+            <h1 class="font-serif text-2xl font-semibold text-[#0D0D0B]">{{ __('storefront.my_inquiries') }}</h1>
+            <p class="mt-1 text-sm text-[#6B6B6B]">{{ __('storefront.inquiries_description') }}</p>
         </div>
 
         @if($inquiries->isEmpty())
@@ -13,11 +13,11 @@
                               d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
                     </svg>
                 </div>
-                <p class="text-[#6B6B6B] font-medium">No inquiries yet.</p>
-                <p class="text-sm text-[#9A9A96] mt-1">Browse our products and tap the Inquire button to get started.</p>
+                <p class="text-[#6B6B6B] font-medium">{{ __('storefront.no_inquiries') }}</p>
+                <p class="text-sm text-[#9A9A96] mt-1">{{ __('storefront.inquiries_empty_help') }}</p>
                 <a href="{{ route('dashboard') }}"
                    class="inline-flex items-center gap-2 mt-6 px-5 py-2.5 rounded-xl text-sm font-semibold text-white theme-primary bg-[#2563EB] hover:brightness-95 transition-all">
-                    Browse Products
+                    {{ __('storefront.browse_products') }}
                 </a>
             </div>
         @else
@@ -25,11 +25,11 @@
                 <table class="w-full text-sm">
                     <thead class="bg-[#fafaf9] border-b border-[#E5E5E2]">
                         <tr>
-                            <th class="px-5 py-3.5 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">Product</th>
-                            <th class="px-5 py-3.5 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">Price</th>
-                            <th class="px-5 py-3.5 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">Language</th>
-                            <th class="px-5 py-3.5 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">Date</th>
-                            <th class="px-5 py-3.5 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">Action</th>
+                            <th class="px-5 py-3.5 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">{{ __('storefront.product') }}</th>
+                            <th class="px-5 py-3.5 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">{{ __('storefront.price') }}</th>
+                            <th class="px-5 py-3.5 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">{{ __('storefront.language') }}</th>
+                            <th class="px-5 py-3.5 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">{{ __('storefront.date') }}</th>
+                            <th class="px-5 py-3.5 text-left text-xs font-semibold text-[#6B6B6B] uppercase tracking-wide">{{ __('storefront.action') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[#F0F0EE]">
@@ -44,9 +44,9 @@
                                 <td class="px-5 py-4">
                                     @php
                                         $langLabel = match($inquiry->language) {
-                                            'km' => '🇰🇭 Khmer',
-                                            'zh' => '🇨🇳 Chinese',
-                                            default => '🇺🇸 English',
+                                            'km' => '🇰🇭 ' . __('storefront.khmer'),
+                                            'zh' => '🇨🇳 ' . __('storefront.chinese'),
+                                            default => '🇺🇸 ' . __('storefront.english'),
                                         };
                                     @endphp
                                     <span class="text-xs text-[#6B6B6B]">{{ $langLabel }}</span>
@@ -58,15 +58,15 @@
                                     @if($inquiry->product && ! $inquiry->product->trashed())
                                         <a href="{{ route('products.show', $inquiry->product) }}"
                                            class="text-xs font-medium text-[#2563EB] hover:underline">
-                                            View →
+                                            {{ __('storefront.view_arrow') }}
                                         </a>
                                     @elseif($inquiry->product?->category)
                                         <a href="{{ route('products.category.index', $inquiry->product->category->slug) }}"
                                            class="text-xs font-medium text-[#2563EB] hover:underline">
-                                            Browse Category →
+                                            {{ __('storefront.browse_category') }}
                                         </a>
                                     @else
-                                        <span class="text-xs text-[#9A9A96]">Product removed</span>
+                                        <span class="text-xs text-[#9A9A96]">{{ __('storefront.product_removed') }}</span>
                                     @endif
                                 </td>
                             </tr>

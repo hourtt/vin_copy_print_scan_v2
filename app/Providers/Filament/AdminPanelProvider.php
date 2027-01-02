@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\EditProfile;
+use App\Http\Middleware\SetLocale;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -18,6 +19,7 @@ use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use LaraZeus\SpatieTranslatable\SpatieTranslatablePlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -27,6 +29,10 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('vin_admin_print_scan_dashboard')
+            ->plugin(SpatieTranslatablePlugin::make()->defaultLocales(array_keys(config('app.locales'))))
+            ->renderHook(PanelsRenderHook::TOPBAR_START, fn () => view('partials.filament-language-switch'))
+            ->renderHook(PanelsRenderHook::SIMPLE_LAYOUT_START, fn () => view('partials.filament-language-switch'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('partials.language-assets'))
             // Share the storefront preference before Filament loads its own theme assets.
             ->renderHook(PanelsRenderHook::HEAD_START, fn () => view('partials.filament-theme-head'))
             // Load Noir as an override theme, not as a replacement for Filament's default theme.
@@ -52,6 +58,7 @@ class AdminPanelProvider extends PanelProvider
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
+                SetLocale::class,
                 AuthenticateSession::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,

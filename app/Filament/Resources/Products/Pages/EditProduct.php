@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Products\Pages;
 
 use App\Filament\Resources\Products\ProductResource;
+use App\Filament\Support\EditsLocalizedContent;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
@@ -12,11 +13,18 @@ use Filament\Schemas\Components\StateCasts\KeyValueStateCast;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Unexposed;
 use Illuminate\Support\Arr;
+use LaraZeus\SpatieTranslatable\Actions\LocaleSwitcher;
+use LaraZeus\SpatieTranslatable\Resources\Pages\EditRecord\Concerns\Translatable;
 use Livewire\Attributes\Locked;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class EditProduct extends EditRecord
 {
+    use EditsLocalizedContent, Translatable {
+        EditsLocalizedContent::getUnvalidatedFormState insteadof Translatable;
+        EditsLocalizedContent::updatingActiveLocale insteadof Translatable;
+    }
+
     protected static string $resource = ProductResource::class;
 
     #[Locked]
@@ -43,6 +51,8 @@ class EditProduct extends EditRecord
 
     protected function beforeValidate(): void
     {
+        $this->validateEnglishName();
+
         if (! $this->hasProductFormChanges()) {
             $this->halt(shouldRollbackDatabaseTransaction: true);
         }
@@ -73,7 +83,17 @@ class EditProduct extends EditRecord
             $state['discount_price'] = null;
         }
 
-        $state['description'] = $state['description'] ?? '';
+        // Include every locale so switching languages alone is not a change,
+        // and pending translations still count after switching away from them.
+        $localized = $this->otherLocaleData;
+        $localized[$this->activeLocale] = Arr::only($rawState, $this->getTranslatableAttributes());
+        foreach ($this->getTranslatableLocales() as $locale) {
+            foreach ($this->getTranslatableAttributes() as $field) {
+                $state['translations'][$locale][$field] = (string) ($localized[$locale][$field] ?? '');
+                unset($state[$field]);
+            }
+        }
+
         $state['specifications'] = (new KeyValueStateCast)->get($state['specifications'] ?? null);
         $state['image'] = array_map(
             fn ($file) => $file instanceof TemporaryUploadedFile ? ['upload' => $file->getFilename()] : $file,
@@ -92,6 +112,7 @@ class EditProduct extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            LocaleSwitcher::make()->label(__('admin.content_locale')),
             DeleteAction::make(),
             ForceDeleteAction::make(),
             RestoreAction::make(),

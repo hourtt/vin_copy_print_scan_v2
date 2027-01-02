@@ -1,2 +1,6 @@
 *
 !.gitignore
+!languages/
+!languages/kh.svg
+!languages/en.svg
+!languages/zh.svg

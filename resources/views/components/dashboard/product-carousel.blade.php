@@ -16,7 +16,7 @@
             </div>
             <a href="{{ $viewAllRoute }}"
                 class="text-blue-600 font-semibold text-sm no-underline hover:text-blue-800 transition-colors">
-                View All &rarr;
+                {{ __('storefront.view_all_arrow') }}
             </a>
         </div>
 
