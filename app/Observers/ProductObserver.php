@@ -46,6 +46,12 @@ class ProductObserver
      */
     private function flushProductCaches(Product $product): void
     {
+        foreach (array_keys(config('app.locales', [])) as $locale) {
+            Cache::forget(LocalizedCatalogCache::key(
+                config('catalog.cache.keys.homepage_curated', 'homepage_curated_products'),
+                $locale,
+            ));
+        }
         Cache::forget(config('catalog.cache.keys.homepage_curated', 'homepage_curated_products'));
         LocalizedCatalogCache::forget(config('catalog.cache.keys.catalog_categories', 'catalog_categories_list'));
         LocalizedCatalogCache::forget(CategoryController::CACHE_KEY);

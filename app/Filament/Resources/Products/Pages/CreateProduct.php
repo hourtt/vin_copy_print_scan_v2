@@ -11,9 +11,13 @@ class CreateProduct extends CreateRecord
 {
     use CreatesEnglishContent, Translatable {
         CreatesEnglishContent::mountTranslatable insteadof Translatable;
-        CreatesEnglishContent::getTranslatableLocales insteadof Translatable;
+        CreatesEnglishContent::getUnvalidatedFormState insteadof Translatable;
         CreatesEnglishContent::updatingActiveLocale insteadof Translatable;
+        CreatesEnglishContent::updatedActiveLocale insteadof Translatable;
     }
+
+    // ProductForm validates the shared title; the locale switcher edits descriptions only.
+    protected function beforeValidate(): void {}
 
     protected static string $resource = ProductResource::class;
 }

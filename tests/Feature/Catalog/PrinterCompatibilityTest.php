@@ -148,6 +148,23 @@ class PrinterCompatibilityTest extends TestCase
             'slug' => 'hp-laserjet-pro-m203dw-cache-test',
         ]);
 
-        $this->assertFalse(Cache::has('printer_brands_list'));
+        $this->assertFalse(Cache::has(\App\Services\Catalog\LocalizedCatalogCache::key('printer_brands_list')));
+    }
+
+    public function test_compatibility_directory_accepts_legacy_text_brand_names(): void
+    {
+        $this->flushCompatibilityCaches();
+        $this->get(route('compatibility.index'))->assertOk();
+    }
+
+    public function test_compatibility_show_accepts_legacy_text_translated_columns(): void
+    {
+        $this->flushCompatibilityCaches();
+        $this->get(route('compatibility.show', $this->hpM404))->assertOk();
+    }
+
+    private function flushCompatibilityCaches(): void
+    {
+        Cache::flush();
     }
 }

@@ -21,8 +21,13 @@ class ProductSeeder extends Seeder
      *           via the `product_compatible_models` pivot table.
      */
 
+    use BackfillsDemoTranslations;
+
     public function run(): void
     {
+        // A wholly empty catalog is a fresh install. On a populated catalog, only
+        // backfill existing demo rows; missing slugs may have been deleted by an admin.
+        $seedMissingProducts = ! Product::withTrashed()->exists();
         $products = [
             //  Printers
             ['category' => 'printers', 'brand' => 'HP', 'name' => 'HP LaserJet Pro M404dn', 'price' => 349.00, 'stock' => 12, 'featured' => true, 'specs' => ['Print Speed' => '38 ppm', 'Connectivity' => 'Ethernet, USB', 'Duplex' => 'Automatic', 'Monthly Duty Cycle' => '80,000 pages']],
@@ -63,26 +68,33 @@ class ProductSeeder extends Seeder
             $category = Category::where('slug', $item['category'])->first();
             $brand = $item['brand'] ? Brand::where('slug', Str::slug($item['brand']))->first() : null;
 
-            if (!$category) {
+            if (! $category) {
                 continue; // Skip if category doesn't exist (shouldn't happen after CategorySeeder)
             }
 
             $slug = Str::slug($item['name']);
-            Product::firstOrCreate(
-                ['slug' => $slug],
-                [
-                    'category_id' => $category->id,
-                    'brand_id' => $brand?->id,
-                    'name' => ['en' => $item['name']],
-                    'slug' => $slug,
-                    'description' => ['en' => $this->getDescription($item['category'], $item['name'])],
-                    'price' => $item['price'],
-                    'stock' => $item['stock'],
-                    'image' => null,
-                    'specifications' => $item['specs'],
-                    'is_featured' => $item['featured'],
-                ]
-            );
+            $descriptions = $this->getDescriptions($item['category'], $item['name']);
+            $values = [
+                'category_id' => $category->id,
+                'brand_id' => $brand?->id,
+                'name' => $item['name'],
+                'slug' => $slug,
+                'description' => $descriptions,
+                'price' => $item['price'],
+                'stock' => $item['stock'],
+                'image' => null,
+                'specifications' => $item['specs'],
+                'is_featured' => $item['featured'],
+            ];
+
+            $product = Product::where('slug', $slug)->first();
+            if ($product) {
+                $this->backfillTranslations($product, [
+                    'description' => $descriptions,
+                ]);
+            } elseif ($seedMissingProducts && ! Product::withTrashed()->where('slug', $slug)->exists()) {
+                Product::create($values);
+            }
         }
 
         //  Attach compatible printer models to toners and ink cartridges
@@ -132,11 +144,13 @@ class ProductSeeder extends Seeder
     }
 
     /**
-     * Generate a meaningful product description.
+     * Supplies localized copy to products/show.blade.php while leaving the product title unchanged.
+     *
+     * @return array<string, string>
      */
-    private function getDescription(string $categorySlug, string $productName): string
+    private function getDescriptions(string $categorySlug, string $productName): array
     {
-        $descriptions = [
+        $englishDescriptions = [
             'printers' => "The {$productName} delivers professional-quality printing for demanding office environments. Designed for reliability and speed, it handles high-volume print jobs with ease.",
             'toners' => "Genuine {$productName} cartridge engineered for optimal performance with compatible printers. Delivers sharp, fade-resistant prints with consistent page yield.",
             'ink-cartridges' => "The {$productName} produces vibrant colours and crisp black text. Formulated for use with compatible inkjet printers to deliver reliable, smear-resistant output.",
@@ -144,6 +158,42 @@ class ProductSeeder extends Seeder
             'accessories' => "{$productName} is a quality accessory designed to extend the life and performance of your printing equipment.",
         ];
 
-        return $descriptions[$categorySlug] ?? "Quality {$productName} for professional printing needs.";
+        $english = $englishDescriptions[$categorySlug] ?? "Quality {$productName} for professional printing needs.";
+        $kind = match ($categorySlug) {
+            'printers' => ['en' => 'printer', 'km' => 'ម៉ាស៊ីនព្រីន', 'zh_CN' => '打印机'],
+            'toners' => ['en' => 'toner cartridge', 'km' => 'ប្រអប់ម្សៅទឹកថ្នាំ', 'zh_CN' => '墨粉盒'],
+            'ink-cartridges' => ['en' => 'ink cartridge', 'km' => 'ប្រអប់ទឹកថ្នាំ', 'zh_CN' => '墨盒'],
+            'papers' => ['en' => 'printing paper', 'km' => 'ក្រដាសព្រីន', 'zh_CN' => '打印纸'],
+            default => ['en' => 'printing accessory', 'km' => 'គ្រឿងបន្ថែមសម្រាប់ម៉ាស៊ីនព្រីន', 'zh_CN' => '打印配件'],
+        };
+
+        $localizedDescriptions = [
+            'printers' => [
+                'km' => "{$productName} ផ្តល់គុណភាពបោះពុម្ពល្អសម្រាប់គេហដ្ឋាន និងការិយាល័យ។ វារចនាឡើងដើម្បីបោះពុម្ពបានរហ័ស និងទុកចិត្តបាន ទោះបីជាបោះពុម្ពក្នុងបរិមាណច្រើនក៏ដោយ។",
+                'zh_CN' => "{$productName} 为家庭和办公环境提供可靠、高速的高品质打印体验，即使处理大量打印任务也能轻松胜任。",
+            ],
+            'toners' => [
+                'km' => "ប្រអប់ម្សៅទឹកថ្នាំ {$productName} ត្រូវបានរចនាឡើងសម្រាប់ម៉ាស៊ីនព្រីនដែលត្រូវគ្នា ផ្តល់អក្សរច្បាស់ ពណ៌ជាប់បានយូរ និងចំនួនទំព័របោះពុម្ពស្ថិរភាព។",
+                'zh_CN' => "{$productName} 墨粉盒专为兼容打印机设计，打印清晰耐久，并提供稳定的页面输出量。",
+            ],
+            'ink-cartridges' => [
+                'km' => "{$productName} ផ្តល់ពណ៌រស់រវើក និងអក្សរខ្មៅច្បាស់។ ទឹកថ្នាំនេះសម្រាប់ម៉ាស៊ីនព្រីនដែលត្រូវគ្នា ជួយឱ្យការបោះពុម្ពបានជាប់ល្អ និងទុកចិត្តបាន។",
+                'zh_CN' => "{$productName} 墨盒呈现鲜艳色彩和清晰黑字，适用于兼容打印机，打印效果稳定且不易晕染。",
+            ],
+            'papers' => [
+                'km' => "{$productName} សាកសមសម្រាប់ការបោះពុម្ពឯកសារការិយាល័យប្រចាំថ្ងៃ។ ក្រដាសគុណភាពខ្ពស់នេះប្រើបានជាមួយម៉ាស៊ីនឡាស៊ែរ និងម៉ាស៊ីនបាញ់ទឹកថ្នាំ។",
+                'zh_CN' => "{$productName} 适合日常办公打印，可用于激光和喷墨打印机，呈现清晰专业的文档效果。",
+            ],
+            'accessories' => [
+                'km' => "{$productName} ជាគ្រឿងបន្ថែមគុណភាពល្អ ដែលជួយថែរក្សា និងបង្កើនប្រសិទ្ធភាពឧបករណ៍បោះពុម្ពរបស់អ្នក។",
+                'zh_CN' => "{$productName} 是优质打印配件，有助于维护打印设备并提升其使用性能。",
+            ],
+        ];
+
+        return [
+            'en' => $english,
+            'km' => "{$kind['km']} {$productName}៖ ".$localizedDescriptions[$categorySlug]['km'],
+            'zh_CN' => "{$kind['zh_CN']} {$productName}：".$localizedDescriptions[$categorySlug]['zh_CN'],
+        ];
     }
 }

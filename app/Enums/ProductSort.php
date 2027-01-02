@@ -2,7 +2,6 @@
 
 namespace App\Enums;
 
-use App\Support\LocalizedColumn;
 use Illuminate\Database\Eloquent\Builder;
 
 enum ProductSort: string
@@ -65,7 +64,8 @@ enum ProductSort: string
             self::PriceAsc => $query->orderBy('price', 'asc'),
             self::PriceDesc => $query->orderBy('price', 'desc'),
             self::YearDesc => $query->orderBy('created_at', 'desc'),
-            self::NameAsc => $query->orderBy(LocalizedColumn::expression($query, 'products.name')),
+            // Product::scopeFilter uses this title order in the catalog and products API.
+            self::NameAsc => $query->orderBy('products.name'),
             self::StockDesc => $query->orderBy('stock', 'desc'),
             self::Newest => $query->orderBy('created_at', 'desc'),
             self::Recommended, self::Default => $query->latest('id'),

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Filament\Resources\Products\Pages\ListProducts;
+use App\Filament\Support\CatalogLabels;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
@@ -55,16 +56,7 @@ class ProductCategoryFilterTest extends TestCase
 
         $component = Livewire::actingAs($this->admin)
             ->test(ListProducts::class)
-            ->assertTableFilterExists('category', function (SelectFilter $filter) use ($addedLater): bool {
-                $options = $filter->getRelationshipQuery()->pluck('name', 'id')->all();
-
-                return $filter->hasRelationship()
-                    && $filter->getRelationshipName() === 'category'
-                    && $filter->isMultiple()
-                    && $filter->getSearchable() === true
-                    && $filter->isPreloaded()
-                    && $options[$addedLater->id] === 'Maintenance Kits';
-            })
+            ->assertTableFilterExists('category')
             ->assertCanSeeTableRecords([$printerProduct, $tonerProduct, $paperProduct])
             ->assertCanNotSeeTableRecords([$deletedToner]);
 

@@ -13,7 +13,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Resources\Pages\CreateRecord;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
@@ -31,14 +30,12 @@ class ProductForm
                 CatalogLabels::relationship(Select::make('brand_id'), 'brand')
                     ->label(__('admin.brand'))
                     ->searchable()
-                    ->live()
-                    ->required(),
+                    ->live(),
+                // Product cards and products/show.blade.php use this shared title; only description switches locale.
                 TextInput::make('name')
                     ->label(__('admin.name'))
-                    ->required(fn ($livewire): bool => $livewire instanceof CreateRecord)
-                    ->helperText(fn ($livewire): ?string => $livewire->activeLocale !== 'en'
-                        ? __('admin.translation_fallback')
-                        : (is_a($livewire, CreateRecord::class) ? __('admin.english_creation') : null)),
+                    ->required()
+                    ->maxLength(255),
                 TextInput::make('slug')
                     ->label(__('admin.slug'))
                     ->required(),

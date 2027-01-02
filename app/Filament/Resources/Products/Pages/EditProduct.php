@@ -51,8 +51,7 @@ class EditProduct extends EditRecord
 
     protected function beforeValidate(): void
     {
-        $this->validateEnglishName();
-
+        // ProductForm validates the shared title; the fingerprint includes each localized description.
         if (! $this->hasProductFormChanges()) {
             $this->halt(shouldRollbackDatabaseTransaction: true);
         }

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\PrinterResource;
 use App\Models\PrinterModel as Printer;
-use App\Support\LocalizedColumn;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -58,7 +57,8 @@ class PrinterController extends Controller
             'compatibleProducts' => fn ($q) => $q
                 ->select('id', 'category_id', 'brand_id', 'name', 'slug', 'price', 'discount_price', 'stock', 'image')
                 ->orderBy('category_id')
-                ->orderBy(LocalizedColumn::expression($q->getQuery(), 'products.name'))
+                // Match the English product title exposed by ProductListResource.
+                ->orderBy('products.name')
                 ->orderBy('products.id')
                 ->limit(100),
             'compatibleProducts.brand:id,name,slug',

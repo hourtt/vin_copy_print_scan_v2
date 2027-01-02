@@ -5,6 +5,7 @@ namespace Tests\Feature\Catalog;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Services\Catalog\LocalizedCatalogCache;
 use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
@@ -25,30 +26,33 @@ class CacheInvalidationTest extends TestCase
         ]);
 
         // Prime cache keys
-        Cache::put('homepage_curated_products', ['seeded'], 3600);
-        Cache::put("category_brands_{$category->id}", ['seeded'], 3600);
+        $homepageKey = LocalizedCatalogCache::key('homepage_curated_products');
+        $categoryKey = LocalizedCatalogCache::key("category_brands_{$category->id}");
+        Cache::put($homepageKey, ['seeded'], 3600);
+        Cache::put($categoryKey, ['seeded'], 3600);
 
-        $this->assertTrue(Cache::has('homepage_curated_products'));
-        $this->assertTrue(Cache::has("category_brands_{$category->id}"));
+        $this->assertTrue(Cache::has($homepageKey));
+        $this->assertTrue(Cache::has($categoryKey));
 
         // Update product
         $product->update(['price' => 199.00]);
 
         // Assert caches are cleared
-        $this->assertFalse(Cache::has('homepage_curated_products'));
-        $this->assertFalse(Cache::has("category_brands_{$category->id}"));
+        $this->assertFalse(Cache::has($homepageKey));
+        $this->assertFalse(Cache::has($categoryKey));
     }
 
     public function test_category_update_invalidates_category_cache(): void
     {
         $category = Category::firstOrCreate(['slug' => 'paper'], ['name' => 'Paper']);
 
-        Cache::put('catalog_categories_list', ['seeded'], 3600);
-        $this->assertTrue(Cache::has('catalog_categories_list'));
+        $catalogKey = LocalizedCatalogCache::key('catalog_categories_list');
+        Cache::put($catalogKey, ['seeded'], 3600);
+        $this->assertTrue(Cache::has($catalogKey));
 
         $category->update(['name' => 'Premium Paper']);
 
-        $this->assertFalse(Cache::has('catalog_categories_list'));
+        $this->assertFalse(Cache::has($catalogKey));
     }
 
     public function test_brand_update_invalidates_brand_and_catalog_caches(): void
@@ -65,11 +69,12 @@ class CacheInvalidationTest extends TestCase
             'stock' => 5,
         ]);
 
-        Cache::put("category_brands_{$category->id}", ['seeded'], 3600);
-        $this->assertTrue(Cache::has("category_brands_{$category->id}"));
+        $categoryKey = LocalizedCatalogCache::key("category_brands_{$category->id}");
+        Cache::put($categoryKey, ['seeded'], 3600);
+        $this->assertTrue(Cache::has($categoryKey));
 
         $brand->update(['name' => 'Canon Inc.']);
 
-        $this->assertFalse(Cache::has("category_brands_{$category->id}"));
+        $this->assertFalse(Cache::has($categoryKey));
     }
 }

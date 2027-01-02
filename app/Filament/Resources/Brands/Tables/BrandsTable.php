@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Brands\Tables;
 
-use App\Filament\Support\CatalogLabels;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -10,6 +9,7 @@ use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
+// ListBrands searches and sorts the same names displayed in the storefront.
 class BrandsTable
 {
     public static function configure(Table $table): Table
@@ -19,7 +19,10 @@ class BrandsTable
                 ImageColumn::make('logo')
                     ->disk('supabase')
                     ->circular(),
-                CatalogLabels::nameColumn()->label(__('admin.name')),
+                TextColumn::make('name')
+                    ->label(__('admin.name'))
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('slug')
                     ->label(__('admin.slug'))
                     ->searchable(),

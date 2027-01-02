@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 trait EditsLocalizedContent
@@ -27,9 +28,11 @@ trait EditsLocalizedContent
             ? ($this->data['name'] ?? null)
             : ($this->otherLocaleData['en']['name'] ?? null);
 
-        if (blank($englishName)) {
-            throw ValidationException::withMessages(['data.name' => __('admin.english_name_required')]);
-        }
+        Validator::make(
+            ['data' => ['name' => $englishName]],
+            ['data.name' => ['required', 'string']],
+            ['data.name.required' => __('admin.english_name_required')],
+        )->validate();
     }
 
     protected function getUnvalidatedFormState(bool $shouldCallHooksBefore = true): array

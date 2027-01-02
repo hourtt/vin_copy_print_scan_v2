@@ -39,4 +39,20 @@ class ProductShowTest extends TestCase
         $response->assertSee('HP 58A Black Toner');
         $response->assertSee('LaserJet Pro M404dn');
     }
+    // products/show.blade.php uses the shared title and the active description/category locale.
+    public function test_detail_keeps_the_english_title_while_localizing_descriptions(): void
+    {
+        $category = Category::factory()->create(['name' => ['en' => 'Toners', 'km' => 'ម្សៅទឹកថ្នាំ', 'zh_CN' => '墨粉盒']]);
+        $product = Product::factory()->create([
+            'category_id' => $category->id,
+            'name' => 'HP 58A Black Toner',
+            'description' => ['en' => 'Original cartridge', 'km' => 'ប្រអប់ដើម', 'zh_CN' => '原装墨粉盒'],
+        ]);
+
+        foreach (['km' => ['ម្សៅទឹកថ្នាំ', 'ប្រអប់ដើម'], 'zh_CN' => ['墨粉盒', '原装墨粉盒']] as $locale => [$categoryName, $description]) {
+            $this->withSession(['locale' => $locale])->get('/products/'.$product->slug)
+                ->assertOk()->assertSee('<title>HP 58A Black Toner |', false)
+                ->assertSee($categoryName)->assertSee($description)->assertDontSee('Original cartridge');
+        }
+    }
 }

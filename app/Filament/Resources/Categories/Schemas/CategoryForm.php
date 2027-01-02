@@ -6,7 +6,6 @@ use App\Enums\CategoryType;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
-use Filament\Resources\Pages\CreateRecord;
 use Filament\Schemas\Schema;
 
 class CategoryForm
@@ -17,10 +16,9 @@ class CategoryForm
             ->components([
                 TextInput::make('name')
                     ->label(__('admin.name'))
-                    ->required(fn ($livewire): bool => $livewire instanceof CreateRecord)
                     ->helperText(fn ($livewire): ?string => $livewire->activeLocale !== 'en'
                         ? __('admin.translation_fallback')
-                        : (is_a($livewire, CreateRecord::class) ? __('admin.english_creation') : null)),
+                        : __('admin.english_name_required')),
                 TextInput::make('slug')
                     ->label(__('admin.slug'))
                     ->required(),
