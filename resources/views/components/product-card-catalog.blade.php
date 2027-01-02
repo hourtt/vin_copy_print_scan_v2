@@ -14,12 +14,12 @@
         class="relative w-full theme-media aspect-[4/3] bg-slate-50 rounded-lg overflow-hidden flex items-center justify-center mb-2 sm:mb-3">
         <!-- Stock Badge -->
         <span class="absolute top-1.5 left-1.5 max-w-[55%] truncate text-[9px] font-bold px-1.5 py-0.5 rounded-md z-10 whitespace-nowrap sm:top-2 sm:left-2 sm:max-w-none sm:text-[10px] sm:px-2 {{ $stock['badgeBg'] ?? 'bg-gray-100 text-gray-800' }}">
-            {{ $stock['label'] ?? __('storefront.stock_available') }}
+            {{ $stock['label'] ?? 'In Stock' }}
         </span>
 
         @if ($isOnSale)
             <span class="absolute top-1.5 right-1.5 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded-md z-10 bg-red-600 text-white sm:top-2 sm:right-2 sm:text-[10px] sm:px-2">
-                {{ __('storefront.sale') }}
+                Sale
             </span>
         @endif
         @if ($product?->image_url)
@@ -28,7 +28,7 @@
                 class="w-full h-full object-contain p-2 sm:p-3 group-hover:scale-105 transition-transform duration-500">
         @else
             <span class="text-slate-400 text-[10px] font-medium uppercase tracking-wider sm:text-xs">
-                {{ __('storefront.no_image') }}
+                No Image
             </span>
         @endif
     </div>
@@ -36,7 +36,7 @@
     <!-- Card Body -->
     <div class="flex flex-col flex-1">
         <span class="text-[10px] font-semibold text-blue-600 capitalize tracking-wider mb-1 truncate sm:text-[11px]">
-            {{ $product?->category?->name ?? __('storefront.category') }}
+            {{ $product?->category?->name ?? 'Category' }}
         </span>
         <h3 class="text-[13px] font-medium text-slate-900 leading-snug mb-2 line-clamp-2 break-words sm:text-sm sm:mb-3" title="{{ $product?->name }}">
             {{ $product?->name }}

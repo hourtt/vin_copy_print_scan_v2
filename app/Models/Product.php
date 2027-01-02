@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\ProductSort;
-use App\Support\LocalizedColumn;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,7 +12,6 @@ use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
@@ -56,9 +54,7 @@ use Spatie\Translatable\HasTranslations;
  */
 class Product extends Model
 {
-    use HasFactory, SoftDeletes, HasTranslations;
-
-    public array $translatable = ['name', 'description'];
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'category_id',
@@ -208,7 +204,11 @@ class Product extends Model
         //  Search with wildcard escaping
         $query->when(
             $filters['search'] ?? null,
-            fn (Builder $q, string $search) => LocalizedColumn::search($q, 'products.name', '%'.LocalizedColumn::escapeSearch($search).'%'),
+            function (Builder $q, string $search) {
+                $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+
+                return $q->whereLike('name', "%{$escaped}%", caseSensitive: false);
+            }
         );
 
         // 1. Filter by product ID
@@ -294,11 +294,7 @@ class Product extends Model
 
         return [
             'count' => $stock,
-            'label' => match ($class) {
-                'In-stock' => __('storefront.stock_available'),
-                'Low-stock' => __('storefront.stock_low', ['count' => $stock]),
-                default => __('storefront.stock_out'),
-            },
+            'label' => $stock <= 0 ? 'Out of stock' : ($stock <= 5 ? "Only {$stock} left" : 'In stock'),
             'badgeBg' => $badgeBg,
             'isAvailable' => $stock > 0,
         ];
@@ -349,7 +345,7 @@ class Product extends Model
 
         static::creating(function ($product) {
             if (empty($product->slug)) {
-                $product->slug = Str::slug($product->getTranslation('name', 'en', false) ?: $product->name);
+                $product->slug = Str::slug($product->name);
             }
         });
 

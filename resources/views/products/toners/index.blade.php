@@ -1,17 +1,17 @@
 <x-category-layout
-    :title="__('storefront.toners')"
-    :heading="__('storefront.toners')"
-    :subheading="__('storefront.toners_intro')"
+    title="Toners"
+    heading="Toners"
+    subheading="Reliable, high-yield cartridges to keep your workspace flowing without interruption."
     searchId="toner-search"
-    :searchPlaceholder="__('storefront.search_toner_models')"
-    :searchAriaLabel="__('storefront.search_toners')"
+    searchPlaceholder="Search toner models..."
+    searchAriaLabel="Search toners"
     :sortOptions="[
-        'default' => __('storefront.sort_default'),
-        'price_asc' => __('storefront.sort_price_asc'),
-        'price_desc' => __('storefront.sort_price_desc'),
-        'name-asc' => __('storefront.sort_name_asc'),
+        'default' => 'Sort: Default',
+        'price_asc' => 'Price: Low → High',
+        'price_desc' => 'Price: High → Low',
+        'name-asc' => 'Name A → Z',
     ]"
-    :sortLabel="__('storefront.sort_toners')"
+    sortLabel="Sort toners"
     :items="$items"
     :brands="$brands"
     :products="$products"

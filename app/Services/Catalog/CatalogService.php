@@ -6,7 +6,6 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\PrinterModel;
 use App\Models\Product;
-use App\Support\LocalizedColumn;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Contracts\View\Factory as ViewFactory;
@@ -203,7 +202,7 @@ class CatalogService
         return match (true) {
             $min !== null && $max !== null => "{$format($min)}–{$format($max)}",
             $min !== null => "{$format($min)}+",
-            default => __('storefront.price_up_to', ['price' => $format($max)]),
+            default => "up to {$format($max)}",
         };
     }
 
@@ -218,10 +217,12 @@ class CatalogService
     public function sidebarCategories(): Collection
     {
         $ttl = (int) config('catalog.cache.catalog_categories_ttl', 43200);
-        $key = LocalizedCatalogCache::key((string) config('catalog.cache.keys.catalog_categories', 'catalog_categories_list'));
+        $key = (string) config('catalog.cache.keys.catalog_categories', 'catalog_categories_list');
 
-        $data = $this->cache->remember($key, $ttl, fn(): array => $this->sidebarCategoriesFresh()
-            ->map(fn(Category $c) => ['id' => $c->id, 'name' => $c->getTranslations('name'), 'slug' => $c->slug])
+        $data = $this->cache->remember($key, $ttl, fn(): array => Category::select('id', 'name', 'slug')
+            ->orderBy('name')
+            ->get()
+            ->map(fn(Category $c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug])
             ->all());
 
         // Defensive: corrupted payloads (e.g. __PHP_Incomplete_Class) re-query via typed check
@@ -241,7 +242,7 @@ class CatalogService
      */
     private function sidebarCategoriesFresh(): Collection
     {
-        return $this->orderedByName(Category::select('id', 'name', 'slug'))->get();
+        return Category::select('id', 'name', 'slug')->orderBy('name')->get();
     }
 
     /**
@@ -252,18 +253,20 @@ class CatalogService
     public function brandsForCategory(Category $category): Collection
     {
         $ttl = (int) config('catalog.cache.category_brands_ttl', 43200);
-        $prefix = (string) config('catalog.cache.keys.category_brands_prefix', 'category_brands_');
-        $key = LocalizedCatalogCache::key($prefix.$category->id);
+        $key = "category_brands_{$category->id}";
 
-        $data = $this->cache->remember($key, $ttl, fn(): array => $this->orderedByName(Brand::whereHas('products', fn($q) => $q->where('category_id', $category->id)))
+        $data = $this->cache->remember($key, $ttl, fn(): array => Brand::whereHas('products', fn($q) => $q->where('category_id', $category->id))
+            ->orderBy('name')
             ->get()
-            ->map(fn(Brand $b) => ['id' => $b->id, 'name' => $b->getTranslations('name'), 'slug' => $b->slug])
+            ->map(fn(Brand $b) => ['id' => $b->id, 'name' => $b->name, 'slug' => $b->slug])
             ->all());
 
         if (!\is_array($data)) {
             $this->cache->forget($key);
 
-            return $this->orderedByName(Brand::whereHas('products', fn($q) => $q->where('category_id', $category->id)))->get();
+            return Brand::whereHas('products', fn($q) => $q->where('category_id', $category->id))
+                ->orderBy('name')
+                ->get();
         }
 
         return collect($data)->map(fn (array $item) => (new Brand)->forceFill($item));
@@ -313,17 +316,18 @@ class CatalogService
     public function printerBrands(): Collection
     {
         $ttl = (int) config('catalog.cache.catalog_categories_ttl', 43200);
-        $key = LocalizedCatalogCache::key('printer_brands_list');
+        $key = 'printer_brands_list';
 
-        $data = $this->cache->remember($key, $ttl, fn(): array => $this->orderedByName(Brand::whereHas('printerModels'))
+        $data = $this->cache->remember($key, $ttl, fn(): array => Brand::whereHas('printerModels')
+            ->orderBy('name')
             ->get()
-            ->map(fn(Brand $b) => ['id' => $b->id, 'name' => $b->getTranslations('name'), 'slug' => $b->slug])
+            ->map(fn(Brand $b) => ['id' => $b->id, 'name' => $b->name, 'slug' => $b->slug])
             ->all());
 
         if (!\is_array($data)) {
             $this->cache->forget($key);
 
-            return $this->orderedByName(Brand::whereHas('printerModels'))->get();
+            return Brand::whereHas('printerModels')->orderBy('name')->get();
         }
 
         return collect($data)->map(fn (array $item) => (new Brand)->forceFill($item));
@@ -362,20 +366,12 @@ class CatalogService
      */
     public function compatibleProducts(PrinterModel $printerModel, int $limit = 200): Collection
     {
-        $relation = $printerModel->compatibleProducts();
-
-        return $relation
+        return $printerModel->compatibleProducts()
             ->select('id', 'category_id', 'brand_id', 'name', 'slug', 'price', 'discount_price', 'stock', 'image')
             ->with(['category:id,name,slug', 'brand:id,name,slug'])
             ->orderBy('category_id')
-            ->orderBy(LocalizedColumn::expression($relation->getQuery(), 'products.name'))
-            ->orderBy('products.id')
+            ->orderBy('name')
             ->limit($limit)
             ->get();
-    }
-
-    private function orderedByName(Builder $query): Builder
-    {
-        return $query->orderBy(LocalizedColumn::expression($query, 'name'))->orderBy('id');
     }
 }

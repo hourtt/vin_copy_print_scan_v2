@@ -6,14 +6,14 @@
             saved: @js(session('status') === 'password-updated'),
         }">
         <h3 class="px-6 py-4 border-b border-gray-200 text-lg font-semibold text-gray-900 bg-gray-50/50">
-            {{ __('storefront.password') }}
+            Password
         </h3>
 
         <div class="px-6 py-5 flex flex-col md:flex-row gap-4">
             <div class="md:w-1/3">
-                <div class="text-sm font-medium text-gray-700">{{ __('storefront.update_password') }}</div>
+                <div class="text-sm font-medium text-gray-700">Update Password</div>
                 <p class="mt-1 text-xs text-gray-500">
-                    {{ __('storefront.secure_password_help') }}
+                    Ensure your account is using a long, random password to stay secure.
                 </p>
             </div>
 
@@ -21,7 +21,7 @@
                 {{-- Success message --}}
                 <div x-show="saved && !editing" x-transition
                     class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-                    {{ __('storefront.password_updated') }}
+                    {{ __('Your password has been updated.') }}
                 </div>
 
                 {{-- Display slot --}}
@@ -30,13 +30,13 @@
                         <div class="mt-1 tracking-widest text-gray-700">••••••••••••</div>
                         <a href="{{ route('password.request') }}"
                             class="inline-block mt-2 text-xs font-medium text-indigo-600 hover:text-indigo-700 underline">
-                            {{ __('storefront.forgot_current_password') }}
+                            {{ __('Forgot your current password?') }}
                         </a>
                     </div>
                     <button type="button"
                         @click="editing = true; saved = false"
                         class="text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors mt-1">
-                        {{ __('storefront.change') }}
+                        {{ __('Change') }}
                     </button>
                 </div>
 
@@ -48,7 +48,7 @@
 
                     <div class="flex flex-col gap-1.5">
                         <label class="text-sm font-medium text-gray-700" for="update_password_current_password">
-                            {{ __('storefront.current_password') }}
+                            {{ __('Current Password') }}
                         </label>
                         <input id="update_password_current_password" name="current_password" type="password"
                             autocomplete="current-password" required
@@ -66,7 +66,7 @@
 
                     <div class="flex flex-col gap-1.5">
                         <label class="text-sm font-medium text-gray-700" for="update_password_password">
-                            {{ __('storefront.new_password') }}
+                            {{ __('New Password') }}
                         </label>
                         <input id="update_password_password" name="password" type="password"
                             autocomplete="new-password" required
@@ -84,7 +84,7 @@
 
                     <div class="flex flex-col gap-1.5">
                         <label class="text-sm font-medium text-gray-700" for="update_password_password_confirmation">
-                            {{ __('storefront.confirm_new_password') }}
+                            {{ __('Confirm New Password') }}
                         </label>
                         <input id="update_password_password_confirmation" name="password_confirmation" type="password"
                             autocomplete="new-password" required
@@ -104,17 +104,17 @@
                         <div class="flex items-center gap-3">
                             <button type="submit"
                                 class="px-4 py-2 theme-primary bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">
-                                {{ __('storefront.save_password') }}
+                                {{ __('Save Password') }}
                             </button>
                             <button type="button" @click="editing = false"
                                 class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50 transition-colors">
-                                {{ __('storefront.cancel') }}
+                                {{ __('Cancel') }}
                             </button>
                         </div>
 
                         <a href="{{ route('password.request') }}"
                             class="text-xs font-medium text-indigo-600 hover:text-indigo-700 underline">
-                            {{ __('storefront.forgot_current_password') }}
+                            {{ __('Forgot your current password?') }}
                         </a>
                     </div>
                 </form>

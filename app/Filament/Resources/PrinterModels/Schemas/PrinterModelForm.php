@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\PrinterModels\Schemas;
 
-use App\Filament\Support\CatalogLabels;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
@@ -13,23 +12,23 @@ class PrinterModelForm
     {
         return $schema
             ->components([
-                CatalogLabels::relationship(Select::make('brand_id'), 'brand')
-                    ->label(__('admin.brand'))
+                Select::make('brand_id')
+                    ->relationship('brand', 'name')
                     ->searchable()
                     ->required(),
                 TextInput::make('model_name')
-                    ->label(__('admin.model_name'))
+                    ->label('Model Name')
                     ->required()
                     ->maxLength(255),
                 TextInput::make('slug')
-                    ->label(__('admin.slug'))
                     ->required()
                     ->unique(ignoreRecord: true)
                     ->maxLength(255),
-                CatalogLabels::relationship(Select::make('compatibleProducts'), 'compatibleProducts')
+                Select::make('compatibleProducts')
+                    ->relationship('compatibleProducts', 'name')
                     ->multiple()
                     ->searchable()
-                    ->label(__('admin.compatible_products'))
+                    ->label('Compatible Products (Toners & Inks)')
                     ->columnSpanFull(),
             ]);
     }

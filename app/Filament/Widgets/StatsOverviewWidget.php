@@ -39,25 +39,25 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
         $totalCategories = Category::count();
 
         return [
-            Stat::make(__('admin.total_inquiries'), number_format($totalInquiries))
-                ->description(__('admin.all_inquiries'))
+            Stat::make('Total Inquiries', number_format($totalInquiries))
+                ->description('All customer inquiries')
                 ->descriptionIcon('heroicon-m-envelope')
                 ->color('info'),
 
-            Stat::make(__('admin.active_customers'), number_format($activeCustomers))
-                ->description(__('admin.trend', ['change' => ($customerTrend >= 0 ? '+' : '').$customerTrend.'%']))
+            Stat::make('Active Customers', number_format($activeCustomers))
+                ->description(($customerTrend >= 0 ? "+{$customerTrend}%" : "{$customerTrend}%").' vs last month')
                 ->descriptionIcon($customerTrend >= 0 ? 'heroicon-m-arrow-trending-up' : 'heroicon-m-arrow-trending-down')
                 ->color($customerTrend >= 0 ? 'success' : 'danger')
                 ->chart([$prevCustomers, $currCustomers]),
 
-            Stat::make(__('admin.total_products'), number_format($totalProducts))
-                ->description(__('admin.trend', ['change' => ($productTrend >= 0 ? '+' : '').$productTrend.'%']))
+            Stat::make('Total Products', number_format($totalProducts))
+                ->description(($productTrend >= 0 ? "+{$productTrend}%" : "{$productTrend}%").' vs last month')
                 ->descriptionIcon($productTrend >= 0 ? 'heroicon-m-arrow-trending-up' : 'heroicon-m-arrow-trending-down')
                 ->color($productTrend >= 0 ? 'success' : 'danger')
                 ->chart([$prevProducts, $currProducts]),
 
-            Stat::make(__('admin.categories'), number_format($totalCategories))
-                ->description(__('admin.active_categories'))
+            Stat::make('Categories', number_format($totalCategories))
+                ->description('Active catalog categories')
                 ->descriptionIcon('heroicon-m-tag')
                 ->color('primary'),
         ];

@@ -4,18 +4,19 @@
         {{-- Brand --}}
         <div>
             <div class="flex items-center gap-2 mb-4 text-[var(--ink)]">
-                <img src="{{ asset('images/logo-icon-only.webp') }}" alt="{{ __('storefront.logo') }}" width="70"
+                <img src="{{ asset('images/logo-icon-only.webp') }}" alt="Logo" width="70"
                     class="rounded-xl" loading="lazy">
                 <span class="font-bold text-xl">Vin Copy Print Scan</span>
             </div>
             <p class="text-sm leading-relaxed text-[var(--ink-muted)] max-w-[300px]">
-                {{ __('storefront.store_description') }}
+                Your trusted partner for comprehensive printing, copying, scanning, and binding solutions in
+                Sihanoukville. Quality, and reliability guaranteed.
             </p>
         </div>
 
         {{-- Contact --}}
         <div class="sm:text-right">
-            <h4 class="font-semibold text-sm text-[var(--ink)] mb-5">{{ __('storefront.contact_us') }}</h4>
+            <h4 class="font-semibold text-sm text-[var(--ink)] mb-5">Contact Us</h4>
             <ul class="space-y-3 text-sm text-[var(--ink-muted)]">
                 <li>
                     <a href="mailto:vincopy168@gmail.com"
@@ -61,7 +62,7 @@
                 </li>
             </ul>
             <p class="mt-6 text-xs text-[var(--ink-muted)]">
-                © {{ date('Y') }} Vin Copy Print Scan. {{ __('storefront.all_rights_reserved') }}
+                © {{ date('Y') }} Vin Copy Print Scan. All rights reserved.
             </p>
         </div>
 

@@ -24,7 +24,6 @@ class BrandSeeder extends Seeder
         ];
 
         foreach ($brands as $brand) {
-            $brand['name'] = ['en' => $brand['name']];
             Brand::firstOrCreate(['slug' => $brand['slug']], $brand);
         }
     }

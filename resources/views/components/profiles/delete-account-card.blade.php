@@ -2,25 +2,25 @@
     class="bg-white rounded-xl shadow-sm border border-gray-200 mb-8 overflow-hidden"
     x-data="{ confirmingDeletion: @js($errors->userDeletion->any()) }">
     <h3 class="px-6 py-4 border-b border-gray-200 text-lg font-semibold text-gray-900 bg-gray-50/50">
-        {{ __('storefront.delete_account') }}
+        {{ __('Delete Account') }}
     </h3>
 
     <div class="px-6 py-5 flex flex-col md:flex-row gap-4">
         <div class="md:w-1/3">
-            <div class="text-sm font-medium text-gray-700">{{ __('storefront.permanent_deletion') }}</div>
+            <div class="text-sm font-medium text-gray-700">{{ __('Permanent Deletion') }}</div>
             <p class="mt-1 text-xs text-gray-500">
-                {{ __('storefront.delete_account_help') }}
+                {{ __('Once your account is deleted, all of its data will be permanently removed.') }}
             </p>
         </div>
 
         <div class="flex-1 text-sm text-gray-900 w-full">
             <div x-show="!confirmingDeletion" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <p class="text-sm text-gray-600">
-                    {{ __('storefront.delete_account_warning') }}
+                    {{ __('This action cannot be undone. Please back up any information you wish to keep.') }}
                 </p>
                 <button type="button" @click="confirmingDeletion = true"
                     class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition-colors shrink-0">
-                    {{ __('storefront.delete_account') }}
+                    {{ __('Delete Account') }}
                 </button>
             </div>
 
@@ -31,12 +31,12 @@
 
                 @if (auth()->user()?->hasPassword())
                     <p class="text-sm text-gray-600">
-                        {{ __('storefront.delete_confirm_password') }}
+                        {{ __('Please enter your current password to confirm you would like to permanently delete your account.') }}
                     </p>
 
                     <div class="flex flex-col gap-1.5">
                         <label class="text-sm font-medium text-gray-700" for="delete_account_password">
-                            {{ __('storefront.password') }}
+                            {{ __('Password') }}
                         </label>
                         <input id="delete_account_password" name="password" type="password"
                             autocomplete="current-password" required
@@ -53,12 +53,12 @@
                     </div>
                 @else
                     <p class="text-sm text-gray-600">
-                        {{ __('storefront.delete_confirm_email', ['email' => auth()->user()?->email]) }}
+                        {{ __('Your account signs in via Google or GitHub. Enter your account email address (:email) to confirm permanent deletion.', ['email' => auth()->user()?->email]) }}
                     </p>
 
                     <div class="flex flex-col gap-1.5">
                         <label class="text-sm font-medium text-gray-700" for="delete_account_confirm_email">
-                            {{ __('storefront.confirm_email_address') }}
+                            {{ __('Confirm Email Address') }}
                         </label>
                         <input id="delete_account_confirm_email" name="confirm_email" type="email"
                             value="{{ old('confirm_email') }}"
@@ -80,11 +80,11 @@
                 <div class="flex items-center gap-3 mt-1">
                     <button type="submit"
                         class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-700 transition-colors">
-                        {{ __('storefront.confirm_deletion') }}
+                        {{ __('Confirm Deletion') }}
                     </button>
                     <button type="button" @click="confirmingDeletion = false"
                         class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50 transition-colors">
-                        {{ __('storefront.cancel') }}
+                        {{ __('Cancel') }}
                     </button>
                 </div>
             </form>

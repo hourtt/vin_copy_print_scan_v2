@@ -5,10 +5,10 @@
         aria-hidden="true"></div>
 
     <div class="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 md:px-8 w-full">
-        <p class="inline-block text-[#305CDE] text-[clamp(0.875rem,1.1vw,1rem)] font-semibold mb-3 sm:mb-4">{{ __('storefront.ordering') }}</p>
+        <p class="inline-block text-[#305CDE] text-[clamp(0.875rem,1.1vw,1rem)] font-semibold mb-3 sm:mb-4">ការបញ្ជាទិញ</p>
         <h3
             class="font-sans font-bold text-[clamp(1.375rem,3vw+0.5rem,2.375rem)] text-white tracking-normal leading-[1.65] max-w-[560px] mb-10 sm:mb-14">
-            {{ __('storefront.ordering_steps') }}
+            ធ្វើការបញ្ជាទិញតាម៤ជំហានងាយៗ
         </h3>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-0 relative">
@@ -19,27 +19,27 @@
                 $steps = [
                     [
                         'num' => '01',
-                        'title' => __('storefront.order_select'),
+                        'title' => 'ជ្រើសរើសផលិតផលដែលអ្នកចង់បញ្ជាទិញ',
                         'desc' =>
-                            __('storefront.order_select_detail'),
+                            'ចូលមើលផលិតផលរបស់យើងខ្ញុំហើយជ្រើសរើសម៉ូដែលដែលសាកសមនឹងតម្រូវការរបស់អ្នក។',
                     ],
                     [
                         'num' => '02',
-                        'title' => __('storefront.order_place'),
+                        'title' => 'ធ្វើការកុម្ម៉ង់',
                         'desc' =>
-                            __('storefront.order_place_detail'),
+                            'ចូលទៅកាន់ផ្នែកកុម្ម៉ង់ ហើយជ្រើសរើសជម្រើសដែលអ្នកចង់បាន។',
                     ],
                     [
                         'num' => '03',
-                        'title' => __('storefront.order_prepare'),
+                        'title' => 'រៀបចំទំនិញ',
                         'desc' =>
-                            __('storefront.order_prepare_detail'),
+                            'ការបញ្ជាទិញរបស់អ្នកនឹងត្រូវបានដំណើរការ និងរៀបចំសម្រាប់ការដឹកជញ្ជូន ឬយកដោយផ្ទាល់។',
                     ],
                     [
                         'num' => '04',
-                        'title' => __('storefront.order_deliver'),
+                        'title' => 'ដឹកជញ្ជូនដល់ទីតាំង',
                         'desc' =>
-                            __('storefront.order_deliver_detail'),
+                            'ប្រគល់ជូនដល់ទីតាំងដែលបានកុម្ម៉ង់ ក្នុងរយៈពេលដ៏ខ្លី។',
                     ],
                 ];
             @endphp

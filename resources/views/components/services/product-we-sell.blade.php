@@ -2,14 +2,15 @@
     <div class="max-w-[1200px] mx-auto px-4 sm:px-6 md:px-8 w-full">
         {{-- Section header --}}
         <div class="mb-10 sm:mb-14 md:mb-16">
-            <p class="inline-block text-[#305CDE] text-[clamp(0.875rem,1.1vw,1rem)] font-semibold mb-3 sm:mb-4">{{ __('storefront.what_we_sell') }}</p>
+            <p class="inline-block text-[#305CDE] text-[clamp(0.875rem,1.1vw,1rem)] font-semibold mb-3 sm:mb-4">អ្វីដែលយើងលក់</p>
             <h2
                 class="font-sans text-[clamp(1.5rem,3vw+0.5rem,2.75rem)] text-[#1a1a2e] tracking-normal leading-[1.65] max-w-[560px] mb-4">
-                <span class="block pb-1 sm:pb-2">{{ __('storefront.products_heading') }}</span>
-                <span class="block">{{ __('storefront.products_summary') }}</span>
+                <span class="block pb-1 sm:pb-2">ពួកយើងមានលក់នូវ៖</span>
+                <span class="block">ម៉ាស៊ីនព្រីន, កូពី, ទឹកថ្នាំ និងធូន័រគ្រប់ប្រភេទទៅតាមតម្រូវការរបស់លោកអ្នក។</span>
             </h2>
             <p class="text-[#1a1a2e]/70 text-[clamp(0.875rem,1.1vw,1rem)] leading-[1.75] max-w-xl">
-                {{ __('storefront.products_intro') }}
+                ស្វែងរកកាតាឡុកផលិតផលរបស់យើងតាមរយៈគេហទំព័រឬមកកាន់ហាងរបស់យើង
+                ដើម្បីមើលម៉ូដែលនីមួយៗមុនពេលអ្នកទិញ។
             </p>
         </div>
         <div class="flex flex-col gap-24">
@@ -17,19 +18,19 @@
                                     $sections = [
                                         [
                                             'id' => 'printers',
-                    'title' => __('storefront.printers_tagline'),
-                    'subtitle' => __('storefront.printers_section'),
-                    'desc' => __('storefront.printers_services_intro'),
+                    'title' => 'ម៉ាស៊ីនបោះពុម្ពដែលត្រឹមត្រូវសម្រាប់គ្រប់តម្រូវការ។',
+                    'subtitle' => '01 ម៉ាស៊ីនបោះពុម្ព',
+                    'desc' => 'ពីម៉ាស៊ីនបោះពុម្ពខ្នាតតូចសម្រាប់ប្រើនៅផ្ទះ រហូតដល់ម៉ាស៊ីនប្រើប្រាស់ក្នុងការិយាល័យធំៗ យើងមានជម្រើសទាំងអស់ ព្រមជាមួយដំបូន្មានពីអ្នកជំនាញ ដើម្បីជួយអ្នកស្វែងរកម៉ូដែលដ៏ស័ក្តិសមបំផុត។',
                     'items' => [
-                        __('storefront.printers_home'),
-                        __('storefront.printers_office'),
-                        __('storefront.printers_all_in_one'),
-                        __('storefront.printers_large_format'),
+                        'សម្រាប់ផ្ទះ & ការិយាល័យតូច ម៉ូដែលឡាស៊ែរនិងទឹកថ្នាំខ្នាតតូច ពីម៉ាកល្បីៗ',
+                        'ការិយាល័យ & ក្រុមការងារ ម៉ាស៊ីនបោះពុម្ពល្បឿនលឿនសងខាង ដែលអាចធ្វើការព្រីនតាមរយៈខ្សែ LAN និង ឥតខ្សែបានផងដែរ។',
+                        'រួមបញ្ចូលគ្នា បោះពុម្ព ស្កេន ថតចម្លង និងហ្វាក់ ក្នុងម៉ាស៊ីនតែមួយ',
+                        'ខ្នាតធំ ទំហំ A3 និងធំជាងនេះ សម្រាប់ផ្ទាំងរូបភាព ប្លង់ និងបដា',
                     ],
-                    'btn_text' => __('storefront.browse_printers'),
+                    'btn_text' => 'ស្វែងរកម៉ាស៊ីនបោះពុម្ព',
                     'btn_url' => route('products.printers.index'),
                     'icon' => 'printer',
-                    'icon_label' => __('storefront.printer_types'),
+                    'icon_label' => 'ឡាស៊ែរ ទឹកថ្នាំ រួមបញ្ចូលគ្នា',
                     'theme' => [
                         'bg' => 'bg-[#1a1a2e]',
                         'circle' => 'bg-[#305CDE] opacity-10',
@@ -42,19 +43,19 @@
                 ],
                 [
                     'id' => 'toners',
-                    'title' => __('storefront.ink_tagline'),
-                                            'subtitle' => __('storefront.ink_section'),
-                                            'desc' => __('storefront.ink_services_intro'),
+                    'title' => 'បន្តការបោះពុម្ពដោយទំនុកចិត្ត។',
+                                            'subtitle' => '02 ទឹកថ្នាំ',
+                                            'desc' => 'យើងមានស្តុកប្រអប់ទឹកថ្នាំ OEM និងជម្រើសទឹកថ្នាំដែលអាចប្រើជំនួសបានដែលមានគុណភាពពស់ សម្រាប់ម៉ាកល្បីៗទាំងអស់។',
                                             'items' => [
-                                                __('storefront.ink_oem'),
-                                                __('storefront.ink_compatible'),
-                                                __('storefront.ink_yield'),
-                                                __('storefront.ink_available'),
+                                                'ប្រអប់ទឹកថ្នាំ OEM HP, Canon, Epson, Brother, Samsung, Ricoh & ច្រើនទៀត',
+                                                'ទឹកថ្នាំប្រើជំនួសបាន គុណភាពត្រូវបានសាកល្បងត្រឹមត្រូវ ក្នុងតម្លៃទាបជាង OEM ឆ្ងាយ',
+                                                'ជម្រើសទិន្នផលខ្ពស់ បោះពុម្ពបានទំព័រច្រើនជាងមុន ក្នុងតម្លៃទាបក្នុងមួយទំព័រ',
+                                                'អាចរកបានភ្លាមៗ អញ្ជើញមកផ្ទាល់ ឬបញ្ជាទិញសម្រាប់ការដឹកជញ្ជូននៅថ្ងៃបន្ទាប់',
                                             ],
-                                            'btn_text' => __('storefront.shop_supplies'),
+                                            'btn_text' => 'ទិញសម្ភារៈប្រើប្រាស់',
                                             'btn_url' => route('products.toners.index'),
                                             'icon' => 'toner',
-                                            'icon_label' => __('storefront.ink_types'),
+                                            'icon_label' => 'OEM និង អាចប្រើជំនួសបាន',
                                             'theme' => [
                                                 'bg' => 'bg-[#305CDE]',
                                                 'circle' => 'bg-[#2a5a3a] opacity-40',
@@ -67,19 +68,19 @@
                                         ],
                                         [
                                             'id' => 'paper',
-                            'title' => __('storefront.paper_tagline'),
-                                            'subtitle' => __('storefront.paper_section'),
-                                            'desc' => __('storefront.paper_services_intro'),
+                            'title' => 'ក្រដាសសម្រាប់គ្រប់ការងារបោះពុម្ព។',
+                                            'subtitle' => '03 ក្រដាស & សម្ភារៈបោះពុម្ព',
+                                            'desc' => 'ចាប់ពីក្រដាសថតចម្លងសម្រាប់ការិយាល័យប្រចាំថ្ងៃ រហូតដល់ក្រដាសរូបថតកម្រិតខ្ពស់ និងសម្ភារៈពិសេសៗ - យើងមានគ្រប់កម្រាស់ ប្រភេទផ្ទៃ និងទំហំ។',
                                             'items' => [
-                                                __('storefront.paper_copy'),
-                                                __('storefront.paper_premium'),
-                                                __('storefront.paper_photo'),
-                                                __('storefront.paper_specialty'),
+                                                'ក្រដាសថតចម្លង កម្រាស់ 75gsm និង 80gsm សម្រាប់ការប្រើប្រាស់ការិយាល័យប្រចាំថ្ងៃ',
+                                                'ក្រដាសគុណភាពខ្ពស់ ពណ៌សភ្លឺ 90-120gsm សម្រាប់ឯកសារផ្លូវការ',
+                                                'រូបថត & រលោង សម្រាប់បោះពុម្ពរូបថត និងទីផ្សារពណ៌រស់រវើក',
+                                                'សម្ភារៈពិសេស ស្លាក, កាត, ក្រដាសថ្លា, និងស្រោមសំបុត្រ',
                                             ],
-                                            'btn_text' => __('storefront.shop_paper'),
+                                            'btn_text' => 'ទិញក្រដាស',
                                             'btn_url' => route('products.papers.index'),
                                             'icon' => 'paper',
-                                            'icon_label' => __('storefront.paper_sizes'),
+                                            'icon_label' => 'A5 A4 A3 តម្រូវតាមទំហំ',
                                             'theme' => [
                                                 'bg' => 'bg-[#f5f0e8]',
                                                 'circle' => 'bg-[#305CDE] opacity-10',

@@ -3,7 +3,6 @@
 
 <head>
     @include('partials.theme-head')
-    @include('partials.language-assets')
     @include("partials.fonts")
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -28,9 +27,8 @@
 <body class="site-theme font-sans text-gray-900 antialiased">
     <div class="theme-canvas min-h-screen flex flex-col justify-center items-center p-5 bg-gray-100">
         {{-- Keep the control outside the auth card and in flow on small screens. --}}
-        <div class="flex w-full justify-center gap-5 md:w-auto md:self-end">
+        <div class="self-end">
             <x-theme-switch />
-            <x-language-switch />
         </div>
         <div class="mt-6 text-center">
             <div class="inline-flex items-center gap-3 text-xl font-medium px-3 py-1 rounded-fill mb-3">

@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\SetLocale;
 use App\Http\Middleware\UserMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,8 +14,6 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
-        // Livewire updates also use the web group, so Filament actions retain the locale.
-        $middleware->web(append: [SetLocale::class]);
         $middleware->alias([
             'customer' => UserMiddleware::class,
         ]);

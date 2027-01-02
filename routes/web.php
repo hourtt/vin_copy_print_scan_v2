@@ -2,11 +2,8 @@
 
 use App\Http\Controllers\ImageController;
 use App\Http\Controllers\InquiryController;
-use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
-
-Route::post('/language', LocaleController::class)->name('locale.update');
 
 Route::middleware(['auth', 'customer'])->group(function () {
 

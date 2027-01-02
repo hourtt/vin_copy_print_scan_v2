@@ -52,17 +52,17 @@
             <div>
                 <h2 class="text-2xl font-bold text-gray-900">{{ Auth::user()->first_name }}
                     {{ Auth::user()->last_name }}</h2>
-                <p class="text-sm text-gray-500">{{ __('storefront.authenticated_web') }}</p>
+                <p class="text-sm text-gray-500">Authenticated via Web</p>
 
                 <!-- Dynamic Action Buttons -->
                 <div x-show="previewImage" style="display: none;" class="mt-3 flex space-x-2">
                     <button type="button" @click="previewImage = null; $refs.avatar.value = null;"
                         class="inline-flex items-center px-3 py-1.5 bg-white border border-gray-300 rounded-md font-semibold text-xs text-gray-700 uppercase tracking-widest shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#305CDE] focus:ring-offset-2 transition ease-in-out duration-150">
-                        {{ __('storefront.cancel') }}
+                        Cancel
                     </button>
                     <button type="submit"
                         class="inline-flex items-center px-3 py-1.5 theme-primary bg-[#305CDE] border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-blue-700 active:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-[#305CDE] focus:ring-offset-2 transition ease-in-out duration-150">
-                        {{ __('storefront.save') }}
+                        Save
                     </button>
                 </div>
             </div>

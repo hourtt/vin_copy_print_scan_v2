@@ -75,7 +75,7 @@ class BreadcrumbTrail
         $stack = $this->getStack();
 
         $items = [
-            ['label' => __('storefront.home'), 'url' => route('dashboard')],
+            ['label' => 'Dashboard', 'url' => route('dashboard')],
         ];
 
         if (! empty($stack)) {
@@ -102,7 +102,7 @@ class BreadcrumbTrail
     {
         $stack = $this->getStack();
         $items = [
-            ['label' => __('storefront.home'), 'url' => route('dashboard')],
+            ['label' => 'Dashboard', 'url' => route('dashboard')],
         ];
 
         if (! empty($stack)) {
@@ -120,7 +120,7 @@ class BreadcrumbTrail
         $this->reset();
 
         $items = [
-            ['label' => __('storefront.home'), 'url' => route('dashboard')],
+            ['label' => 'Dashboard', 'url' => route('dashboard')],
         ];
 
         if ($printerLabel) {

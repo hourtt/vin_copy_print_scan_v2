@@ -70,7 +70,7 @@ class PrinterModelSeeder extends Seeder
         ];
 
         foreach ($models as $brandName => $modelNames) {
-            $brand = Brand::where('slug', Str::slug($brandName))->first();
+            $brand = Brand::where('name', $brandName)->first();
             if (! $brand) {
                 continue;
             }

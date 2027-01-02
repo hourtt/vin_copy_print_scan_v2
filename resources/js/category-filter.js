@@ -139,7 +139,7 @@ async function updateView(params, pushState = true) {
             });
         }
 
-        if (announcer) announcer.textContent = announcer.dataset.message?.replace(':count', data.count) ?? `List updated. Showing ${data.count} items.`;
+        if (announcer) announcer.textContent = `List updated. Showing ${data.count} items.`;
     } catch (error) {
         if (error.name === "AbortError") return;
         clearTimeout(skeletonTimeout);

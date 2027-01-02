@@ -20,7 +20,7 @@ function initCatalogLoadMore() {
             if (!target) return;
 
             button.disabled = true;
-            button.textContent = button.dataset.loadingLabel || "Loading...";
+            button.textContent = "Loading...";
 
             const controller = new AbortController();
             const timeout = setTimeout(() => controller.abort(), 15000);
@@ -37,7 +37,7 @@ function initCatalogLoadMore() {
                 if (response.status === 410) {
                     button.dataset.refreshCatalog = "true";
                     button.disabled = false;
-                    button.textContent = button.dataset.refreshLabel || button.dataset.label || "Refresh catalog";
+                    button.textContent = "Refresh catalog";
                     return;
                 }
 
@@ -69,7 +69,7 @@ function initCatalogLoadMore() {
                 if (data.nextUrl) {
                     button.dataset.loadMore = data.nextUrl;
                     button.disabled = false;
-                    button.textContent = button.dataset.label || "Load more";
+                    button.textContent = "Load more";
                 } else {
                     button.remove();
                 }

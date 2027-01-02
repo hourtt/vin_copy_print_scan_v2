@@ -32,7 +32,7 @@
                 loading="lazy" decoding="async" width="800" height="600"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
         @else
-            <span class="text-xs sm:text-sm text-[#000000]">{{ __('storefront.no_image') }}</span>
+            <span class="text-xs sm:text-sm text-[#000000]">No image</span>
         @endif
 
         {{-- Stock badge --}}
@@ -54,7 +54,7 @@
 
         @if (!empty($compatValue))
             <div class="text-[0.65rem] text-[#71717a] line-clamp-1 sm:text-xs">
-                {{ __('storefront.fits', ['models' => $compatValue]) }}
+                Fits: {{ $compatValue }}
             </div>
         @endif
 

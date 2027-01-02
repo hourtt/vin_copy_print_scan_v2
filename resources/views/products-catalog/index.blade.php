@@ -7,7 +7,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ __('storefront.product_catalog') }} | Vin Copy Print Scan</title>
+    <title>Products Catalog | Vin Copy Print Scan</title>
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/catalog-load-more.js'])
 </head>
 
@@ -19,7 +19,7 @@
     <div class="max-w-7xl mx-auto w-full px-4 md:px-6 pt-6 pb-2">
         <x-breadcrumb :items="$items" />
         <h1 class="text-3xl font-bold font-sans text-[#212529] mt-2">
-            {{ __('storefront.product_catalog') }}
+            Product Catalogs
         </h1>
     </div>
 
@@ -28,7 +28,7 @@
         class="max-w-7xl mx-auto w-full px-4 md:px-6 my-4 md:my-6 flex flex-col md:flex-row gap-6 md:gap-8 items-start flex-1">
         <!-- Sidebar Filters -->
         <aside class="hidden md:block w-full md:w-[280px] shrink-0 md:sticky md:top-8">
-            <h2 class="text-2xl font-bold mb-6 text-[#212529]">{{ __('storefront.filters') }}</h2>
+            <h2 class="text-2xl font-bold mb-6 text-[#212529]">Filters</h2>
 
             <form action="{{ route('product-catalog.index') }}" method="GET" id="filter-form">
 
@@ -36,7 +36,7 @@
                 <div class="mb-8">
                     <div
                         class="text-xs font-semibold uppercase tracking-wider text-[#6c757d] p-2 mb-4 rounded bg-white/50">
-                        {{ __('storefront.category') }}</div>
+                        Category</div>
                     <ul class="flex flex-col gap-3 m-0 p-0 list-none">
                         @foreach ($catalogCategories as $category)
                             <li>
@@ -56,25 +56,25 @@
                 <div class="mb-8">
                     <div
                         class="text-xs font-semibold uppercase tracking-wider text-[#6c757d] p-2 mb-4 rounded bg-white/50">
-                        {{ __('storefront.price_range') }}</div>
+                        Price Range</div>
                     <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap">
                         <div class="relative flex-1">
                             <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6c757d] text-sm">$</span>
-                            <input type="number" name="min_price" placeholder="{{ __('storefront.min') }}" value="{{ request('min_price') }}"
+                            <input type="number" name="min_price" placeholder="Min" value="{{ request('min_price') }}"
                                 min="10" step="10"
                                 class="w-full pl-6 pr-2 py-2 border border-[#dee2e6] rounded text-sm focus:border-[#0056b3] focus:ring-1 focus:ring-[#0056b3] outline-none transition-colors">
                         </div>
                         <span class="text-[#6c757d] font-medium">-</span>
                         <div class="relative flex-1">
                             <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#6c757d] text-sm">$</span>
-                            <input type="number" name="max_price" placeholder="{{ __('storefront.max') }}" value="{{ request('max_price') }}"
+                            <input type="number" name="max_price" placeholder="Max" value="{{ request('max_price') }}"
                                 min="10" step="10"
                                 class="w-full pl-6 pr-2 py-2 border border-[#dee2e6] rounded text-sm focus:border-[#0056b3] focus:ring-1 focus:ring-[#0056b3] outline-none transition-colors">
                         </div>
                     </div>
                     <button type="submit"
                         class="w-full mt-4 py-2 px-4 bg-[#dee2e6]/50 hover:bg-[#dee2e6] border border-[#dee2e6] rounded text-sm font-medium transition-colors cursor-pointer text-[#212529]">
-                        {{ __('storefront.apply_price') }}
+                        Apply Price
                     </button>
                 </div>
 
@@ -102,25 +102,20 @@
                 <div class="text-sm text-[#6c757d]">
                     @if ($isFiltered)
                         @php $matchTotal = $categoryCounts->sum('matches'); @endphp
-                        {{ trans_choice('storefront.products_found', $matchTotal) }}
+                        {{ $matchTotal }} {{ \Illuminate\Support\Str::plural('product', $matchTotal) }} found
                     @else
-                        @php
-                            [$beforeLast, $afterLast] = explode(':last', __('storefront.catalog_range', [
-                                'first' => $products->firstItem() ?? 0,
-                                'total' => $products->total(),
-                            ]), 2);
-                        @endphp
-                        {{ $beforeLast }}<span data-catalog-last-item>{{ $products->lastItem() ?? 0 }}</span>{{ $afterLast }}
+                        Showing {{ $products->firstItem() ?? 0 }}–<span data-catalog-last-item>{{ $products->lastItem() ?? 0 }}</span> of
+                        {{ $products->total() }} products
                     @endif
                 </div>
 
                 <x-sort-dropdown id="catalog-sort-select" :options="[
-        'recommended' => __('storefront.recommended'),
-        'newest' => __('storefront.newest'),
-        'price_asc' => __('storefront.sort_price_asc'),
-        'price_desc' => __('storefront.sort_price_desc'),
+        'recommended' => 'Recommended',
+        'newest' => 'Newest',
+        'price_asc' => 'Price: Low → High',
+        'price_desc' => 'Price: High → Low',
     ]" :selected="request('sort', 'recommended')"
-                    :label="__('storefront.sort_catalog')" formId="filter-form" />
+                    label="Sort catalog products" formId="filter-form" />
             </div>
 
             <!-- Product Grid Grouped by Category -->
@@ -161,23 +156,23 @@
                                 @if ($section['hasMore'])
                                     <div class="mt-6 text-center">
                                         <button type="button"
-                                            data-label="{{ __('storefront.load_more') }}" data-loading-label="{{ __('storefront.loading') }}" data-load-more="{{ $categoryNextUrls[$category->id] }}"
+                                            data-load-more="{{ $categoryNextUrls[$category->id] }}"
                                             class="px-6 py-2.5 bg-white hover:bg-[#f8f9fa] border border-[#dee2e6] rounded-lg text-sm font-medium text-[#212529] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
-                                            {{ __('storefront.load_more') }}
+                                            Load more
                                         </button>
                                     </div>
                                 @endif
                             @elseif ($counts['total'] === 0)
                                 <div class="text-center text-[#6c757d] {{ $sectionCategoryIds->count() === 1 ? 'px-8 pt-[10vh] pb-8' : 'p-8' }}">
-                                    {{ __('storefront.empty_category') }}
+                                    No items or products available for this category.
                                 </div>
                             @elseif ($priceRangeLabel !== null && $counts['matches'] === 0)
                                 <div class="text-center text-[#6c757d] {{ $sectionCategoryIds->count() === 1 ? 'px-8 pt-[10vh] pb-8' : 'p-8' }}">
-                                    {{ __('storefront.no_price_matches', ['range' => $priceRangeLabel]) }}
+                                    No products found within the selected price range ({{ $priceRangeLabel }}).
                                 </div>
                             @else
                                 <div class="text-center text-[#6c757d] {{ $sectionCategoryIds->count() === 1 ? 'px-8 pt-[10vh] pb-8' : 'p-8' }}">
-                                    {{ __('storefront.no_matching_products') }}
+                                    No products found matching your criteria.
                                 </div>
                             @endif
                         </div>
@@ -188,7 +183,7 @@
                     @endforeach
                 @else
                     <div class="text-center p-12 text-[#6c757d] bg-white rounded-xl border border-[#dee2e6]">
-                        {{ __('storefront.no_matching_products') }}
+                        No products found matching your criteria.
                     </div>
                 @endif
             </div>
@@ -198,9 +193,9 @@
     <!-- PAGINATION -->
     @if ($catalogNextUrl ?? null)
         <div class="w-full flex items-center justify-center my-8 px-4">
-            <button type="button" data-label="{{ __('storefront.load_more') }}" data-loading-label="{{ __('storefront.loading') }}" data-load-more="{{ $catalogNextUrl }}" data-catalog-load-more
+            <button type="button" data-load-more="{{ $catalogNextUrl }}" data-catalog-load-more
                 class="px-6 py-2.5 bg-white hover:bg-gray-100 border border-gray-300 rounded-lg text-sm font-medium disabled:opacity-50">
-                {{ __('storefront.load_more') }}
+                Load more
             </button>
         </div>
     @elseif (! isset($categoryNextUrls) && ! $isFiltered && $products)

@@ -19,5 +19,5 @@
 
 <a href="{{ route('products.show', $product) }}"
     class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 w-full sm:w-auto min-h-[36px] rounded-lg font-semibold transition-all duration-200 theme-primary bg-[#2563EB] text-white hover:brightness-95 active:scale-95 {{ $sizeClasses }}">
-    {{ __('storefront.view_detail') }}
+    View Detail
 </a>

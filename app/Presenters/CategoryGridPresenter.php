@@ -32,7 +32,7 @@ class CategoryGridPresenter
         return [
             'products' => $products,
             ...$defaults,
-            'emptyMessage' => __('storefront.no_category_products', ['category' => $category->name]),
+            'emptyMessage' => "No {$category->name} found.",
         ];
     }
 }

@@ -46,38 +46,38 @@
             }
         }
     }" 
-    class="sticky top-[64px] lg:top-[68px] z-40 bg-white/95 backdrop-blur-sm border-b border-[#e8ede9] shadow-sm font-['Kantumruy_Pro',sans-serif] transition-all duration-200" aria-label="{{ __('storefront.page_sections') }}">
+    class="sticky top-[64px] lg:top-[68px] z-40 bg-white/95 backdrop-blur-sm border-b border-[#e8ede9] shadow-sm font-['Kantumruy_Pro',sans-serif] transition-all duration-200" aria-label="Page sections">
     <div class="max-w-[1200px] mx-auto w-full">
         <div class="flex flex-nowrap justify-start md:justify-center overflow-x-auto scrollbar-none scroll-smooth items-center gap-2.5 py-3 md:py-4 px-4 sm:px-6 w-full">
             <a href="#products"
                 @click.prevent="scrollTo('products')"
                 :class="activeSection === 'products' ? 'text-white bg-[#1a1a2e] font-medium shadow-md' : 'text-[#1a1a2e]/60 hover:text-[#1a1a2e] hover:bg-[#f8f9fa] bg-transparent font-medium'"
                 class="shrink-0 px-4 md:px-5 py-2.5 rounded-full text-[clamp(0.875rem,1.1vw,1rem)] transition-all duration-200 ease-in-out leading-[1.65] border border-transparent">
-                {{ __('storefront.products') }}
+                ផលិតផល
             </a>
             <a href="#instore"
                 @click.prevent="scrollTo('instore')"
                 :class="activeSection === 'instore' ? 'text-white bg-[#1a1a2e] font-medium shadow-md' : 'text-[#1a1a2e]/60 hover:text-[#1a1a2e] hover:bg-[#f8f9fa] bg-transparent font-medium'"
                 class="shrink-0 px-4 md:px-5 py-2.5 rounded-full text-[clamp(0.875rem,1.1vw,1rem)] transition-all duration-200 ease-in-out leading-[1.65] border border-transparent">
-                {{ __('storefront.in_store_services') }}
+                សេវាកម្មក្នុងហាង
             </a>
             <a href="#visit"
                 @click.prevent="scrollTo('visit')"
                 :class="activeSection === 'visit' ? 'text-white bg-[#1a1a2e] font-medium shadow-md' : 'text-[#1a1a2e]/60 hover:text-[#1a1a2e] hover:bg-[#f8f9fa] bg-transparent font-medium'"
                 class="shrink-0 px-4 md:px-5 py-2.5 rounded-full text-[clamp(0.875rem,1.1vw,1rem)] transition-all duration-200 ease-in-out leading-[1.65] border border-transparent">
-                {{ __('storefront.location') }}
+                ទីតាំង
             </a>
             <a href="#why"
                 @click.prevent="scrollTo('why')"
                 :class="activeSection === 'why' ? 'text-white bg-[#1a1a2e] font-medium shadow-md' : 'text-[#1a1a2e]/60 hover:text-[#1a1a2e] hover:bg-[#f8f9fa] bg-transparent font-medium'"
                 class="shrink-0 px-4 md:px-5 py-2.5 rounded-full text-[clamp(0.875rem,1.1vw,1rem)] transition-all duration-200 ease-in-out leading-[1.65] border border-transparent">
-                {{ __('storefront.why_us') }}
+                ហេតុអ្វីជ្រើសរើសយើង
             </a>
             <a href="#faq"
                 @click.prevent="scrollTo('faq')"
                 :class="activeSection === 'faq' ? 'text-white bg-[#1a1a2e] font-medium shadow-md' : 'text-[#1a1a2e]/60 hover:text-[#1a1a2e] hover:bg-[#f8f9fa] bg-transparent font-medium'"
                 class="shrink-0 px-4 md:px-5 py-2.5 rounded-full text-[clamp(0.875rem,1.1vw,1rem)] transition-all duration-200 ease-in-out leading-[1.65] border border-transparent">
-                {{ __('storefront.faq') }}
+                សំណួរញឹកញាប់
             </a>
         </div>
     </div>

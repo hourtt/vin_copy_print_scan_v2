@@ -14,32 +14,26 @@ class InquiriesTable
         return $table
             ->columns([
                 TextColumn::make('user_name_snapshot')
-                    ->label(__('admin.customer'))
+                    ->label('Customer')
                     ->searchable(),
                 TextColumn::make('user_email_snapshot')
-                    ->label(__('admin.email'))
+                    ->label('Email')
                     ->searchable(),
                 TextColumn::make('user_phone_snapshot')
-                    ->label(__('admin.phone'))
+                    ->label('Phone')
                     ->searchable(),
                 TextColumn::make('product_name_snapshot')
-                    ->label(__('admin.product'))
+                    ->label('Product')
                     ->searchable(),
                 TextColumn::make('product_price_snapshot')
-                    ->label(__('admin.price_usd'))
+                    ->label('Price ($)')
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('language')
-                    ->label(__('admin.language'))
-                    ->formatStateUsing(fn (string $state): string => match (strtolower($state)) {
-                        'en' => __('admin.languages.en'),
-                        'km' => __('admin.languages.km'),
-                        'zh', 'zh_cn' => __('admin.languages.zh_CN'),
-                        default => $state,
-                    })
+                    ->label('Language')
                     ->badge(),
                 TextColumn::make('created_at')
-                    ->label(__('admin.submitted_at'))
+                    ->label('Submitted At')
                     ->dateTime('M d, Y - h:i A', 'Asia/Phnom_Penh')
                     ->sortable(),
             ])
@@ -51,7 +45,7 @@ class InquiriesTable
                     ->modalHeading(fn (Inquiry $record): string => '#INQ-'.str_pad($record->id, 5, '0', STR_PAD_LEFT))
                     ->modalWidth('3xl')
                     ->modalSubmitAction(false)
-                    ->modalCancelActionLabel(__('admin.close')),
+                    ->modalCancelActionLabel('Close'),
             ])
             ->recordAction(null)
             ->recordUrl(null);

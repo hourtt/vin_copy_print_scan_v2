@@ -23,7 +23,7 @@
     @if ($isPassword)
         <button type="button" @click="show = !show"
             class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 focus:outline-none"
-            tabindex="-1" aria-label="{{ __('storefront.toggle_password') }}">
+            tabindex="-1" aria-label="Toggle password visibility">
             <svg x-show="!show" xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye"
                 viewBox="0 0 16 16">
                 <path

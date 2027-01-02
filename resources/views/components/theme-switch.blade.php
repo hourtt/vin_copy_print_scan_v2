@@ -1,9 +1,9 @@
 {{-- The early head script owns the preference; every copy listens to its updates. --}}
-<div class="ts" role="group" aria-label="{{ __('interface.theme') }}"
+<div class="ts" role="group" aria-label="{{ __('Color theme') }}"
     x-data="{ theme: window.siteTheme.current() }"
     @site-theme-changed.window="theme = $event.detail">
     {{-- Keep both targets fixed while the decorative knob and icons move underneath. --}}
-    @foreach (['light' => __('interface.light_mode'), 'dark' => __('interface.dark_mode')] as $mode => $label)
+    @foreach (['light' => __('Light mode'), 'dark' => __('Dark mode')] as $mode => $label)
         <button type="button" class="ts-target" aria-label="{{ $label }}"
             :aria-pressed="theme === '{{ $mode }}'" :aria-disabled="theme === '{{ $mode }}'"
             @click="if (theme !== '{{ $mode }}') window.siteTheme.select('{{ $mode }}')"></button>

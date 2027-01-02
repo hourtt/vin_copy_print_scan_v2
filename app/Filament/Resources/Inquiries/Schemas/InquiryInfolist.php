@@ -21,7 +21,7 @@ class InquiryInfolist
             ->columns(1)
             ->components([
                 // 1. Inquiry info (submitted date + language side by side in one row)
-                Section::make(__('admin.inquiry_info'))
+                Section::make('Inquiry info')
                     ->icon('heroicon-m-information-circle')
                     ->columnSpanFull()
                     ->schema([
@@ -34,7 +34,7 @@ class InquiryInfolist
                             ])
                             ->schema([
                                 TextEntry::make('created_at')
-                                    ->label(__('admin.submitted_at'))
+                                    ->label('Submitted Date')
                                     ->icon('heroicon-m-calendar')
                                     ->extraAttributes([
                                         'class' => 'min-w-0 sm:whitespace-nowrap',
@@ -45,27 +45,27 @@ class InquiryInfolist
                                         }
                                         $date = Carbon::parse($state)->timezone('Asia/Phnom_Penh');
 
-                                        return $date->locale(app()->getLocale())->translatedFormat('M d, Y - h:i A').' ('.$date->diffForHumans().')';
+                                        return $date->format('M d, Y - h:i A').' ('.$date->diffForHumans().')';
                                     }),
 
                                 TextEntry::make('language')
-                                    ->label(__('admin.inquiry_language'))
+                                    ->label('Inquire language')
                                     ->badge()
                                     ->color('info')
                                     ->extraAttributes([
                                         'class' => 'min-w-0',
                                     ])
                                     ->formatStateUsing(fn ($state): string => match (strtolower((string) $state)) {
-                                        'km' => __('admin.languages.km'),
-                                        'en' => __('admin.languages.en'),
-                                        'zh', 'zh_cn' => __('admin.languages.zh_CN'),
+                                        'km' => 'Khmer',
+                                        'en' => 'English',
+                                        'zh' => 'Chinese',
                                         default => ucfirst((string) $state),
                                     }),
                             ]),
                     ]),
 
                 // 2. Customer (Name, Email, Phone, Status in a 2-column grid on desktop, 1 on mobile)
-                Section::make(__('admin.customer'))
+                Section::make('Customer')
                     ->icon('heroicon-m-user')
                     ->columnSpanFull()
                     ->schema([
@@ -78,42 +78,42 @@ class InquiryInfolist
                             ])
                             ->schema([
                                 TextEntry::make('customer_name')
-                                    ->label(__('admin.name'))
+                                    ->label('Name')
                                     ->extraAttributes([
                                         'class' => 'min-w-0 break-words',
                                     ])
-                                    ->getStateUsing(fn (Inquiry $record): string => $record->user_name_snapshot ?: ($record->user ? trim("{$record->user->first_name} {$record->user->last_name}") : __('admin.guest_snapshot'))),
+                                    ->getStateUsing(fn (Inquiry $record): string => $record->user_name_snapshot ?: ($record->user ? trim("{$record->user->first_name} {$record->user->last_name}") : 'Guest Snapshot')),
 
                                 TextEntry::make('customer_email')
-                                    ->label(__('admin.email'))
+                                    ->label('Email')
                                     ->icon('heroicon-m-envelope')
                                     ->extraAttributes([
                                         'class' => 'min-w-0 break-all',
                                     ])
-                                    ->getStateUsing(fn (Inquiry $record): string => $record->user_email_snapshot ?: ($record->user?->email ?? __('admin.not_provided')))
+                                    ->getStateUsing(fn (Inquiry $record): string => $record->user_email_snapshot ?: ($record->user?->email ?? 'Not provided'))
                                     ->url(fn (Inquiry $record): ?string => ($record->user_email_snapshot ?: $record->user?->email) ? 'mailto:'.($record->user_email_snapshot ?: $record->user?->email) : null),
 
                                 TextEntry::make('customer_phone')
-                                    ->label(__('admin.phone'))
+                                    ->label('Phone')
                                     ->icon('heroicon-m-phone')
                                     ->extraAttributes([
                                         'class' => 'min-w-0 whitespace-nowrap',
                                     ])
-                                    ->getStateUsing(fn (Inquiry $record): string => $record->user_phone_snapshot ?: ($record->user?->phone_number ?? __('admin.not_provided')))
+                                    ->getStateUsing(fn (Inquiry $record): string => $record->user_phone_snapshot ?: ($record->user?->phone_number ?? 'Not provided'))
                                     ->url(fn (Inquiry $record): ?string => ($record->user_phone_snapshot ?: $record->user?->phone_number) ? 'tel:'.($record->user_phone_snapshot ?: $record->user?->phone_number) : null),
 
                                 TextEntry::make('customer_status')
-                                    ->label(__('admin.account_status'))
+                                    ->label('Account Status')
                                     ->badge()
                                     ->extraAttributes([
                                         'class' => 'min-w-0',
                                     ])
                                     ->getStateUsing(function (Inquiry $record): string {
                                         if (! $record->user) {
-                                            return __('admin.guest');
+                                            return 'Guest';
                                         }
 
-                                        return $record->user->is_banned ? __('admin.banned') : __('admin.active_customer');
+                                        return $record->user->is_banned ? 'Banned' : 'Active Customer';
                                     })
                                     ->color(function (Inquiry $record): string {
                                         if (! $record->user) {
@@ -126,7 +126,7 @@ class InquiryInfolist
                     ]),
 
                 // 3. Product (Fixed 112px image on left, details on right, stacked below sm)
-                Section::make(__('admin.product'))
+                Section::make('Product')
                     ->icon('heroicon-m-shopping-bag')
                     ->columnSpanFull()
                     ->schema([
@@ -140,7 +140,7 @@ class InquiryInfolist
                                 ->imageWidth(112)
                                 ->defaultImageUrl(asset('images/product-placeholder.svg'))
                                 ->extraImgAttributes([
-                                    'alt' => __('admin.product_image'),
+                                    'alt' => 'Product Image',
                                     'class' => 'w-[112px] h-[112px] min-w-[112px] min-h-[112px] max-w-[112px] max-h-[112px] object-cover rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 shrink-0',
                                 ])
                                 ->extraAttributes([
@@ -156,7 +156,7 @@ class InquiryInfolist
                                 ])
                                 ->schema([
                                     TextEntry::make('product_name_snapshot')
-                                        ->label(__('admin.product_name'))
+                                        ->label('Product Name')
                                         ->weight('bold')
                                         ->wrap()
                                         ->columnSpanFull()
@@ -165,25 +165,25 @@ class InquiryInfolist
                                         ]),
 
                                     TextEntry::make('product.category.name')
-                                        ->label(__('admin.category'))
+                                        ->label('Category')
                                         ->badge()
                                         ->color('gray')
-                                        ->default(__('admin.uncategorized'))
+                                        ->default('Uncategorized')
                                         ->extraAttributes([
                                             'class' => 'min-w-0',
                                         ]),
 
                                     TextEntry::make('product_price_snapshot')
-                                        ->label(__('admin.price'))
+                                        ->label('Price')
                                         ->money('USD')
                                         ->extraAttributes([
                                             'class' => 'min-w-0',
                                         ]),
 
                                     TextEntry::make('product.stock')
-                                        ->label(__('admin.catalog_stock'))
+                                        ->label('Catalog Stock')
                                         ->badge()
-                                        ->getStateUsing(fn (Inquiry $record): string => $record->product ? ($record->product->stock > 0 ? __('admin.in_stock', ['count' => $record->product->stock]) : __('admin.out_of_stock')) : __('admin.product_unavailable'))
+                                        ->getStateUsing(fn (Inquiry $record): string => $record->product ? ($record->product->stock > 0 ? "{$record->product->stock} in stock" : 'Out of stock') : 'Product unavailable')
                                         ->color(fn (Inquiry $record): string => $record->product && $record->product->stock > 0 ? 'success' : 'danger')
                                         ->columnSpanFull()
                                         ->extraAttributes([
@@ -197,20 +197,20 @@ class InquiryInfolist
                     ]),
 
                 // 4. Customer message (Full width with whitespace-pre-line)
-                Section::make(__('admin.customer_message'))
+                Section::make('Customer message')
                     ->icon('heroicon-m-chat-bubble-left-ellipsis')
                     ->columnSpanFull()
                     ->schema([
                         TextEntry::make('message')
                             ->hiddenLabel()
-                            ->placeholder(__('admin.no_message'))
-                            ->default(__('admin.no_message'))
+                            ->placeholder('No message provided')
+                            ->default('No message provided')
                             ->wrap()
                             ->color(fn (Inquiry $record): ?string => filled($record->message) ? null : 'gray')
                             ->extraAttributes([
                                 'class' => 'whitespace-pre-line break-words min-w-0',
                             ])
-                            ->getStateUsing(fn (Inquiry $record): string => filled($record->message) ? $record->message : __('admin.no_message')),
+                            ->getStateUsing(fn (Inquiry $record): string => filled($record->message) ? $record->message : 'No message provided'),
                     ]),
             ]);
     }

@@ -3,7 +3,6 @@
 
 <head>
     @include('partials.theme-head')
-    @include('partials.language-assets')
     @include("partials.fonts")
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

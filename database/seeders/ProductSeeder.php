@@ -61,7 +61,7 @@ class ProductSeeder extends Seeder
 
         foreach ($products as $item) {
             $category = Category::where('slug', $item['category'])->first();
-            $brand = $item['brand'] ? Brand::where('slug', Str::slug($item['brand']))->first() : null;
+            $brand = $item['brand'] ? Brand::where('name', $item['brand'])->first() : null;
 
             if (!$category) {
                 continue; // Skip if category doesn't exist (shouldn't happen after CategorySeeder)
@@ -73,9 +73,9 @@ class ProductSeeder extends Seeder
                 [
                     'category_id' => $category->id,
                     'brand_id' => $brand?->id,
-                    'name' => ['en' => $item['name']],
+                    'name' => $item['name'],
                     'slug' => $slug,
-                    'description' => ['en' => $this->getDescription($item['category'], $item['name'])],
+                    'description' => $this->getDescription($item['category'], $item['name']),
                     'price' => $item['price'],
                     'stock' => $item['stock'],
                     'image' => null,
@@ -119,7 +119,7 @@ class ProductSeeder extends Seeder
         ];
 
         foreach ($compatibilityMap as $productName => $modelSlugs) {
-            $product = Product::where('slug', Str::slug($productName))->first();
+            $product = Product::where('name', $productName)->first();
             if (!$product) {
                 continue;
             }

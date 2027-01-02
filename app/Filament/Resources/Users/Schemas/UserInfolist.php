@@ -19,7 +19,7 @@ class UserInfolist
             ->columns(1)
             ->components([
                 // 1. Customer Overview Card with Avatar & Primary Info
-                Section::make(__('admin.customer_profile'))
+                Section::make('Customer Profile')
                     ->icon('heroicon-m-user-circle')
                     ->columnSpanFull()
                     ->schema([
@@ -30,7 +30,7 @@ class UserInfolist
                                 ->imageSize(84)
                                 ->getStateUsing(fn(User $record): string => $record->profile_image_url)
                                 ->extraImgAttributes([
-                                    'alt' => __('admin.customer_avatar'),
+                                    'alt' => 'Customer Avatar',
                                     'class' => 'w-[84px] h-[84px] rounded-full object-cover shrink-0 ring-4 ring-amber-500/20 shadow-sm',
                                 ])
                                 ->extraAttributes([
@@ -46,13 +46,13 @@ class UserInfolist
                                 ])
                                 ->schema([
                                     TextEntry::make('full_name')
-                                        ->label(__('admin.customer_name'))
+                                        ->label('Customer Name')
                                         ->weight('bold')
-                                        ->getStateUsing(fn (User $record): string => trim("{$record->first_name} {$record->last_name}") ?: __('admin.not_available'))
+                                        ->getStateUsing(fn (User $record): string => trim("{$record->first_name} {$record->last_name}") ?: 'N/A')
                                         ->columnSpanFull(),
 
                                     TextEntry::make('email')
-                                        ->label(__('admin.email_address'))
+                                        ->label('Email Address')
                                         ->icon('heroicon-m-envelope')
                                         ->url(fn (User $record): string => "mailto:{$record->email}")
                                         ->extraAttributes([
@@ -60,9 +60,9 @@ class UserInfolist
                                         ]),
 
                                     TextEntry::make('status')
-                                        ->label(__('admin.account_status'))
+                                        ->label('Account Status')
                                         ->badge()
-                                        ->getStateUsing(fn (User $record): string => $record->is_banned ? __('admin.banned') : __('admin.active_customer'))
+                                        ->getStateUsing(fn (User $record): string => $record->is_banned ? 'Banned' : 'Active Customer')
                                         ->color(fn (User $record): string => $record->is_banned ? 'danger' : 'success'),
                                 ]),
                         ])
@@ -72,7 +72,7 @@ class UserInfolist
                     ]),
 
                 // 2. Full Account Details in a Clean 2-Column Grid
-                Section::make(__('admin.account_details'))
+                Section::make('Account Details')
                     ->icon('heroicon-m-identification')
                     ->columnSpanFull()
                     ->schema([
@@ -85,34 +85,34 @@ class UserInfolist
                             ])
                             ->schema([
                                 TextEntry::make('first_name')
-                                    ->label(__('admin.first_name'))
-                                    ->placeholder(__('admin.not_available')),
+                                    ->label('First Name')
+                                    ->placeholder('N/A'),
 
                                 TextEntry::make('last_name')
-                                    ->label(__('admin.last_name'))
-                                    ->placeholder(__('admin.not_available')),
+                                    ->label('Last Name')
+                                    ->placeholder('N/A'),
 
                                 TextEntry::make('phone_number')
-                                    ->label(__('admin.phone_number'))
+                                    ->label('Phone Number')
                                     ->icon('heroicon-m-phone')
-                                    ->placeholder(__('admin.not_provided'))
+                                    ->placeholder('Not provided')
                                     ->url(fn (User $record): ?string => $record->phone_number ? "tel:{$record->phone_number}" : null),
 
                                 TextEntry::make('email_verified_at')
-                                    ->label(__('admin.verified_at'))
+                                    ->label('Email Verified At')
                                     ->icon('heroicon-m-check-badge')
-                                    ->placeholder(__('admin.unverified'))
+                                    ->placeholder('Unverified')
                                     ->formatStateUsing(function ($state): string {
                                         if (! $state) {
-                                            return __('admin.unverified');
+                                            return 'Unverified';
                                         }
                                         $date = Carbon::parse($state)->timezone('Asia/Phnom_Penh');
 
-                                        return $date->locale(app()->getLocale())->translatedFormat('M d, Y - h:i A');
+                                        return $date->format('M d, Y - h:i A');
                                     }),
 
                                 TextEntry::make('created_at')
-                                    ->label(__('admin.registered'))
+                                    ->label('Registered Date')
                                     ->icon('heroicon-m-calendar')
                                     ->formatStateUsing(function ($state): string {
                                         if (! $state) {
@@ -120,15 +120,15 @@ class UserInfolist
                                         }
                                         $date = Carbon::parse($state)->timezone('Asia/Phnom_Penh');
 
-                                        return $date->locale(app()->getLocale())->translatedFormat('M d, Y - h:i A').' ('.$date->diffForHumans().')';
+                                        return $date->format('M d, Y - h:i A').' ('.$date->diffForHumans().')';
                                     }),
 
                                 TextEntry::make('inquiries_count')
-                                    ->label(__('admin.total_inquiries'))
+                                    ->label('Total Inquiries')
                                     ->icon('heroicon-m-chat-bubble-bottom-center-text')
                                     ->badge()
                                     ->color('gray')
-                                    ->getStateUsing(fn (User $record): string => __('admin.submitted_count', ['count' => $record->inquiries()->count()])),
+                                    ->getStateUsing(fn (User $record): string => $record->inquiries()->count().' submitted'),
                             ]),
                     ]),
             ]);

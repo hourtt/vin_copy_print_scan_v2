@@ -1,18 +1,18 @@
 <x-category-layout
-    :title="__('storefront.papers')"
-    :heading="__('storefront.papers')"
-    :subheading="__('storefront.paper_intro')"
+    title="Papers"
+    heading="Papers"
+    subheading="Our store sells high-quality paper that you can use with confidence, with no worry about causing problems for your machine."
     searchId="paper-search"
-    :searchPlaceholder="__('storefront.search_paper_name')"
-    :searchAriaLabel="__('storefront.search_paper')"
+    searchPlaceholder="Search by paper name strictly…"
+    searchAriaLabel="Search paper products"
     :sortOptions="[
-        'default' => __('storefront.sort_default'),
-        'price_asc' => __('storefront.sort_price_asc'),
-        'price_desc' => __('storefront.sort_price_desc'),
-        'name-asc' => __('storefront.sort_name_asc'),
-        'stock-desc' => __('storefront.sort_stock_desc'),
+        'default' => 'Sort: Default',
+        'price_asc' => 'Price: Low → High',
+        'price_desc' => 'Price: High → Low',
+        'name-asc' => 'Name A → Z',
+        'stock-desc' => 'Most in Stock',
     ]"
-    :sortLabel="__('storefront.sort_paper')"
+    sortLabel="Sort paper"
     :items="$items"
     :brands="$brands"
     :products="$products"

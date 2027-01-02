@@ -23,11 +23,9 @@ class CatalogSnapshotStore
             DB::table('catalog_snapshots')->whereIn('id', $expired)->delete();
         }
 
-        $locale = app()->getLocale();
-
         DB::table('catalog_snapshots')->insert([
             'id' => $id,
-            'payload' => json_encode(compact('filters', 'perPage', 'sections', 'locale'), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION),
+            'payload' => json_encode(compact('filters', 'perPage', 'sections'), JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION),
             'expires_at' => $now->addSeconds((int) config('catalog.paging.snapshot_ttl', 1800)),
         ]);
 

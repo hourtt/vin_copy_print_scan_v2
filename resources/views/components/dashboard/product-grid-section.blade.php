@@ -7,7 +7,7 @@
             <h2 class="font-sans text-2xl font-semibold text-[#1a1a2e]">{{ $title }}</h2>
             <a href="{{ $viewAllRoute }}"
                 class="text-blue-600 font-semibold text-sm no-underline hover:text-blue-800 transition-colors">
-                {{ __('storefront.view_all_arrow') }}
+                View All &rarr;
             </a>
         </div>
 

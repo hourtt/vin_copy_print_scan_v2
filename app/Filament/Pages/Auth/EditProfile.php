@@ -15,12 +15,12 @@ class EditProfile extends BaseEditProfile
     {
         return $schema
             ->components([
-                Section::make(__('admin.profile_information'))
-                    ->description(__('admin.profile_description'))
+                Section::make('Profile Information')
+                    ->description('Update your account details and profile photo.')
                     ->icon('heroicon-m-user')
                     ->schema([
                         FileUpload::make('profile_image')
-                            ->label(__('admin.avatar'))
+                            ->label('Avatar')
                             ->inlineLabel(false)
                             ->disk('supabase')
                             ->directory('profile_images')
@@ -44,14 +44,14 @@ class EditProfile extends BaseEditProfile
                             ->schema([
                                 $this->compactTextField(
                                     TextInput::make('first_name')
-                                        ->label(__('admin.first_name'))
+                                        ->label('First Name')
                                         ->required()
                                         ->maxLength(255)
                                 ),
 
                                 $this->compactTextField(
                                     TextInput::make('last_name')
-                                        ->label(__('admin.last_name'))
+                                        ->label('Last Name')
                                         ->required()
                                         ->maxLength(255)
                                 ),
@@ -64,8 +64,8 @@ class EditProfile extends BaseEditProfile
                             ->columnSpanFull(),
                     ]),
 
-                Section::make(__('admin.update_password'))
-                    ->description(__('admin.password_description'))
+                Section::make('Update Password')
+                    ->description('Ensure your account is using a long, random password to stay secure.')
                     ->icon('heroicon-m-key')
                     ->schema([
                         Grid::make(1)

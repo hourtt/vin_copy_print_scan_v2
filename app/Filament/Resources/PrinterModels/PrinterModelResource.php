@@ -18,19 +18,15 @@ class PrinterModelResource extends Resource
 {
     protected static ?string $model = PrinterModel::class;
 
+    protected static ?string $navigationLabel = 'Printer Models';
+
+    protected static ?string $modelLabel = 'Printer Model';
+
+    protected static ?string $pluralModelLabel = 'Printer Models';
+
     protected static ?string $slug = 'printer-models';
 
     protected static ?int $navigationSort = 3;
-
-    public static function getModelLabel(): string
-    {
-        return __('admin.resources.printer_model.singular');
-    }
-
-    public static function getPluralModelLabel(): string
-    {
-        return __('admin.resources.printer_model.plural');
-    }
 
     public static function getNavigationIcon(): string|BackedEnum|Htmlable|null
     {

@@ -7,10 +7,10 @@
 
         <div class="flex items-center justify-between w-full p-6 border-b border-gray-100">
             <h2 class="text-xl font-bold text-gray-900" id="{{ $id }}-title">
-                {{ $headerTitle ?? ($title ?? __('storefront.delivery_address')) }}
+                {{ $headerTitle ?? ($title ?? 'Delivery Address') }}
             </h2>
             <button type="button" class="text-gray-400 hover:text-gray-600 transition-colors ml-auto"
-                onclick="closeModal('{{ $id }}')" aria-label="{{ __('storefront.close') }}">
+                onclick="closeModal('{{ $id }}')" aria-label="Close">
                 <svg class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <line x1="18" y1="6" x2="6" y2="18" />

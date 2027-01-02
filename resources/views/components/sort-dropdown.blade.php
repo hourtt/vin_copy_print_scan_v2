@@ -2,7 +2,7 @@
     'id'       => 'sort-select',
     'options'  => [],
     'selected' => null,
-    'label'    => __('storefront.sort'),
+    'label'    => 'Sort',
     'icon'     => 'list-filter',
     'formId'   => null,
     'variant'  => 'default',
@@ -12,10 +12,10 @@
 @php
     // Default fallback options when none are provided
     $rawOptions = count($options) > 0 ? $options : [
-        'recommended' => __('storefront.recommended'),
-        'newest'      => __('storefront.newest'),
-        'price_asc'   => __('storefront.sort_price_asc'),
-        'price_desc'  => __('storefront.sort_price_desc'),
+        'recommended' => 'Recommended',
+        'newest'      => 'Newest',
+        'price_asc'   => 'Price: Low → High',
+        'price_desc'  => 'Price: High → Low',
     ];
 
     // Normalize options so both associative array ['key' => 'Label'] and list of objects [['value' => '...', 'label' => '...']] work seamlessly
@@ -113,7 +113,7 @@
                 type="button"
                 @click="open = !open"
                 class="flex items-center space-x-1.5 sm:space-x-2.5 px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50 transition-colors duration-150 focus:outline-none cursor-pointer select-none">
-            <span x-text="getLabel(selected) || @js($label)" class="whitespace-nowrap">{{ $initialOption['label'] ?? $label }}</span>
+            <span x-text="getLabel(selected) || '{{ $label }}'" class="whitespace-nowrap">{{ $initialOption['label'] ?? $label }}</span>
             <svg class="w-4 h-4 text-gray-400 transition-transform duration-200 transform"
                  :class="{ 'rotate-180 text-gray-700': open }"
                  fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -134,7 +134,7 @@
                         <path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/>
                     </svg>
                 @endif
-                <span x-text="getLabel(selected) || @js($label)"
+                <span x-text="getLabel(selected) || '{{ $label }}'"
                       class="block truncate text-gray-900 font-medium">
                     {{ $initialOption['label'] ?? $label }}
                 </span>
@@ -170,7 +170,7 @@
                            x-ref="searchInput"
                            x-model="search"
                            @click.stop
-                           placeholder="{{ __('storefront.search') }}"
+                           placeholder="Search..."
                            class="w-full pl-8 pr-3 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500 focus:bg-white transition">
                 </div>
             </div>
@@ -193,7 +193,7 @@
                 </button>
             </template>
             <div x-show="filteredOptions.length === 0" class="px-3 py-3 text-xs text-center text-gray-400">
-                {{ __('storefront.no_matching_results') }}
+                No matching results
             </div>
         </div>
 

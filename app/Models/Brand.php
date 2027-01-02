@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
-use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
@@ -35,9 +34,7 @@ use Spatie\Translatable\HasTranslations;
  */
 class Brand extends Model
 {
-    use HasFactory, HasTranslations;
-
-    public array $translatable = ['name'];
+    use HasFactory;
 
     protected $fillable = [
         'name',

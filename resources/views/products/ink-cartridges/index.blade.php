@@ -1,17 +1,17 @@
 <x-category-layout
-    :title="__('storefront.ink_cartridges')"
-    :heading="__('storefront.ink_cartridges')"
-    :subheading="__('storefront.ink_intro')"
+    title="Ink Cartridges"
+    heading="Ink Cartridges"
+    subheading="All types of ink, with guaranteed price and quality, for your machine."
     searchId="ink-search"
-    :searchPlaceholder="__('storefront.search_ink_placeholder')"
-    :searchAriaLabel="__('storefront.search_ink')"
+    searchPlaceholder="Search ink cartridges..."
+    searchAriaLabel="Search ink cartridges"
     :sortOptions="[
-        'default' => __('storefront.sort_default'),
-        'price_asc' => __('storefront.sort_price_asc'),
-        'price_desc' => __('storefront.sort_price_desc'),
-        'name-asc' => __('storefront.sort_name_asc'),
+        'default' => 'Sort: Default',
+        'price_asc' => 'Price: Low → High',
+        'price_desc' => 'Price: High → Low',
+        'name-asc' => 'Name A → Z',
     ]"
-    :sortLabel="__('storefront.sort_ink')"
+    sortLabel="Sort ink cartridges"
     :items="$items"
     :brands="$brands"
     :products="$products"

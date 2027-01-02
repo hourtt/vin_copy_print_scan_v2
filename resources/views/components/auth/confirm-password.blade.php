@@ -1,6 +1,6 @@
-<x-guest-layout :title="__('storefront.confirm_password')" subtitle="">
+<x-guest-layout>
     <div class="mb-4 text-sm text-gray-600">
-        {{ __('storefront.secure_confirm') }}
+        {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
     </div>
 
     <form method="POST" action="{{ route('password.confirm') }}">
@@ -8,14 +8,14 @@
 
         <!-- Password -->
         <div>
-            <x-floating-input id="password" type="password" name="password" :label="__('storefront.password')" required autocomplete="current-password" />
+            <x-floating-input id="password" type="password" name="password" label="Password" required autocomplete="current-password" />
 
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
         <div class="flex justify-end mt-4">
             <x-primary-button>
-                {{ __('storefront.confirm') }}
+                {{ __('Confirm') }}
             </x-primary-button>
         </div>
     </form>

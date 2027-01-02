@@ -8,7 +8,7 @@
         @include('components.product-listing.product-grid-cards', [
             'products' => $products,
             'card'     => 'components.product-card',    // view rendered per product
-            'cardData' => ['showBadge' => __('storefront.featured')],  // extra props for that card
+            'cardData' => ['showBadge' => 'Featured'],  // extra props for that card
         ])
 --}}
 @props([

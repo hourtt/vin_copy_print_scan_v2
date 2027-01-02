@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Brands\Tables;
 
-use App\Filament\Support\CatalogLabels;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -19,20 +18,20 @@ class BrandsTable
                 ImageColumn::make('logo')
                     ->disk('supabase')
                     ->circular(),
-                CatalogLabels::nameColumn()->label(__('admin.name')),
+                TextColumn::make('name')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('slug')
-                    ->label(__('admin.slug'))
                     ->searchable(),
                 TextColumn::make('printer_models_count')
                     ->counts('printerModels')
-                    ->label(__('admin.printer_models'))
+                    ->label('Printer Models')
                     ->sortable(),
                 TextColumn::make('products_count')
                     ->counts('products')
-                    ->label(__('admin.products'))
+                    ->label('Products')
                     ->sortable(),
                 TextColumn::make('created_at')
-                    ->label(__('admin.created_at'))
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

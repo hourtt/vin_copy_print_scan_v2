@@ -7,7 +7,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ __('storefront.find_by_printer') }} — {{ config('app.name') }}</title>
+    <title>Find by Printer — {{ config('app.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 </head>
@@ -22,13 +22,13 @@
 
     <header class="pt-8 pb-10 px-6 text-center max-w-[780px] mx-auto">
         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#2563EB] mb-4">
-            {{ __('storefront.compatibility_directory') }}
+            Compatibility Directory
         </span>
         <h1 class="font-['Kantumruy_Pro',sans-serif] text-3xl sm:text-5xl font-semibold text-[#27272a] tracking-tight">
-            {{ __('storefront.find_supplies_by_model') }}
+            Find Supplies by Printer Model
         </h1>
         <p class="mt-4 text-[#71717a] text-base sm:text-lg">
-            {{ __('storefront.compatibility_intro') }}
+            Select your printer brand and model to see all compatible toners and ink cartridges we carry.
         </p>
     </header>
 
@@ -57,8 +57,8 @@
                        name="search"
                        x-model="query"
                        value="{{ $search }}"
-                       placeholder="{{ __('storefront.search_model_example') }}"
-                       aria-label="{{ __('storefront.search_printers') }}"
+                       placeholder="Search printer model (e.g. M404dn, L3250, MF445dw)..."
+                       aria-label="Search printer models"
                        class="w-full pl-11 pr-4 py-3 border border-[#e4e4e7] rounded-xl text-sm bg-white text-[#27272a] placeholder-[#71717a] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/10 transition-all">
             </div>
 
@@ -67,7 +67,7 @@
                         @click="activeBrand = 'all'"
                         :class="activeBrand === 'all' ? 'bg-[#27272a] text-white border-transparent' : 'bg-white text-[#71717a] border-[#e4e4e7] hover:border-[#3f3f46] hover:text-[#27272a]'"
                         class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer">
-                    {{ __('storefront.all_brands') }}
+                    All Brands
                 </button>
                 @foreach ($brands as $brand)
                     <button type="button"
@@ -83,11 +83,11 @@
         {{-- Printer Models Grouped by Brand --}}
         @if ($groupedModels->isEmpty())
             <div class="text-center py-20 px-6 bg-[#fafafa] rounded-2xl border border-[#e4e4e7]">
-                <p class="text-lg font-medium text-[#27272a]">{{ __('storefront.no_printers') }}</p>
-                <p class="text-sm text-[#71717a] mt-2">{{ __('storefront.clear_filter_browse_catalog') }}</p>
+                <p class="text-lg font-medium text-[#27272a]">No printer models matched your search.</p>
+                <p class="text-sm text-[#71717a] mt-2">Try clearing your filter or browsing our full catalog.</p>
                 <a href="{{ route('compatibility.index') }}"
                    class="inline-flex items-center mt-5 px-5 py-2.5 rounded-xl text-sm font-semibold text-white theme-primary bg-[#2563EB] hover:brightness-95 transition-all">
-                    {{ __('storefront.reset_filters') }}
+                    Reset Filters
                 </a>
             </div>
         @else
@@ -120,10 +120,11 @@
 
                                     <div class="mt-4 pt-3 border-t border-[#f4f4f5] flex items-center justify-between text-xs text-[#71717a]">
                                         <span>
-                                            {{ trans_choice('storefront.compatible_items', $model->compatible_products_count ?? 0) }}
+                                            {{ $model->compatible_products_count ?? 0 }}
+                                            {{ \Illuminate\Support\Str::plural('compatible item', $model->compatible_products_count ?? 0) }}
                                         </span>
                                         <span class="font-semibold text-[#27272a] group-hover:text-[#2563EB]">
-                                            {{ __('storefront.view_arrow') }}
+                                            View →
                                         </span>
                                     </div>
                                 </a>
