@@ -19,6 +19,16 @@ class InquiryResource extends Resource
 {
     protected static ?string $model = Inquiry::class;
 
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.inquiry.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.inquiry.plural');
+    }
+
     public static function canCreate(): bool
     {
         return false;

@@ -39,25 +39,25 @@ class StatsOverviewWidget extends BaseStatsOverviewWidget
         $totalCategories = Category::count();
 
         return [
-            Stat::make('Total Inquiries', number_format($totalInquiries))
-                ->description('All customer inquiries')
+            Stat::make(__('admin.total_inquiries'), number_format($totalInquiries))
+                ->description(__('admin.all_inquiries'))
                 ->descriptionIcon('heroicon-m-envelope')
                 ->color('info'),
 
-            Stat::make('Active Customers', number_format($activeCustomers))
-                ->description(($customerTrend >= 0 ? "+{$customerTrend}%" : "{$customerTrend}%").' vs last month')
+            Stat::make(__('admin.active_customers'), number_format($activeCustomers))
+                ->description(__('admin.trend', ['change' => ($customerTrend >= 0 ? '+' : '').$customerTrend.'%']))
                 ->descriptionIcon($customerTrend >= 0 ? 'heroicon-m-arrow-trending-up' : 'heroicon-m-arrow-trending-down')
                 ->color($customerTrend >= 0 ? 'success' : 'danger')
                 ->chart([$prevCustomers, $currCustomers]),
 
-            Stat::make('Total Products', number_format($totalProducts))
-                ->description(($productTrend >= 0 ? "+{$productTrend}%" : "{$productTrend}%").' vs last month')
+            Stat::make(__('admin.total_products'), number_format($totalProducts))
+                ->description(__('admin.trend', ['change' => ($productTrend >= 0 ? '+' : '').$productTrend.'%']))
                 ->descriptionIcon($productTrend >= 0 ? 'heroicon-m-arrow-trending-up' : 'heroicon-m-arrow-trending-down')
                 ->color($productTrend >= 0 ? 'success' : 'danger')
                 ->chart([$prevProducts, $currProducts]),
 
-            Stat::make('Categories', number_format($totalCategories))
-                ->description('Active catalog categories')
+            Stat::make(__('admin.categories'), number_format($totalCategories))
+                ->description(__('admin.active_categories'))
                 ->descriptionIcon('heroicon-m-tag')
                 ->color('primary'),
         ];

@@ -16,7 +16,7 @@
                 loading="lazy" decoding="async" width="800" height="600"
                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-300">
         @else
-            <span class="text-xs sm:text-sm text-[#000000]">No image</span>
+            <span class="text-xs sm:text-sm text-[#000000]">{{ __('storefront.no_image') }}</span>
         @endif
 
         {{-- Stock badge --}}
@@ -32,7 +32,7 @@
 
         @if ($isOnSale)
             <span class="absolute {{ $showBadge ? 'bottom-2 sm:bottom-3' : 'top-2 sm:top-3' }} left-2 text-[0.6rem] font-bold uppercase tracking-wide px-1.5 py-1 rounded-lg bg-red-600 text-white sm:left-3 sm:text-[0.65rem] sm:px-2">
-                Sale
+                {{ __('storefront.sale') }}
             </span>
         @endif
     </div>
@@ -40,7 +40,7 @@
     {{-- Card Body --}}
     <div class="flex flex-col flex-1 p-2.5 gap-1.5 sm:p-5 sm:gap-2">
         <div class="text-[0.65rem] font-bold capitalize tracking-wide text-[#3f3f46] truncate sm:text-xs">
-            {{ $product?->brand?->name ?? ($product?->category?->name ?? 'Product') }}
+            {{ $product?->brand?->name ?? ($product?->category?->name ?? __('storefront.product')) }}
         </div>
         <div class="font-['Kantumruy_Pro',serif] text-[0.8125rem] font-semibold text-[#27272a] leading-snug line-clamp-2 break-words sm:text-lg"
             title="{{ $product?->name }}">

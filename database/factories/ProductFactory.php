@@ -64,7 +64,7 @@ class ProductFactory extends Factory
 
         $brand = null;
         if ($item['brand']) {
-            $brand = Brand::where('name', $item['brand'])->first();
+            $brand = Brand::where('slug', Str::slug($item['brand']))->first();
         }
 
         $name = $item['name'];

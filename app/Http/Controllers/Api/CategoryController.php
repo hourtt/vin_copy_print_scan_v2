@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CategoryResource;
 use App\Models\Category;
+use App\Services\Catalog\LocalizedCatalogCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 
@@ -18,7 +19,7 @@ class CategoryController extends Controller
      */
     public function index(): JsonResponse
     {
-        $data = Cache::remember(self::CACHE_KEY, 3600, function () {
+        $data = Cache::remember(LocalizedCatalogCache::key(self::CACHE_KEY), 3600, function () {
             $categories = Category::withCount('products')
                 ->orderBy('sort_order')
                 ->orderBy('id') // tiebreaker

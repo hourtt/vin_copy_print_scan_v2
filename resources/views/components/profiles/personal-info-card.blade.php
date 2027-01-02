@@ -1,12 +1,12 @@
 <div class="bg-white rounded-xl shadow-sm border border-gray-200 mb-8 overflow-hidden" data-profile-info-card>
     <h3 class="px-6 py-4 border-b border-gray-200 text-lg font-semibold text-gray-900 bg-gray-50/50">
-        Personal Information</h3>
+        {{ __('storefront.personal_information') }}</h3>
 
     {{-- Row 1: Full Name (inline edit) --}}
     <div class="px-6 py-5 border-b border-gray-100 last:border-0 flex flex-col md:flex-row gap-4"
         data-inline-field="name">
 
-        <div class="md:w-1/3 text-sm font-medium text-gray-700 md:mt-1">Full Name</div>
+        <div class="md:w-1/3 text-sm font-medium text-gray-700 md:mt-1">{{ __('storefront.full_name') }}</div>
 
         {{-- Display slot: shown by default --}}
         <div class="flex-1 text-sm text-gray-900 ie-display flex justify-between items-start w-full">
@@ -14,7 +14,7 @@
                 {{ Auth::user()->last_name }}</span>
             <button type="button"
                 class="text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors mt-1"
-                onclick="ieOpen('name')">Edit</button>
+                onclick="ieOpen('name')">{{ __('storefront.edit') }}</button>
         </div>
 
         {{-- Editor slot: hidden by default --}}
@@ -26,8 +26,7 @@
                 <input type="hidden" name="inline_field" value="name">
                 <div class="flex flex-col sm:flex-row gap-4 w-full">
                     <div class="flex-1 flex flex-col gap-1.5">
-                        <label class="text-sm font-medium text-gray-700" for="ie-first-name">First
-                            Name</label>
+                        <label class="text-sm font-medium text-gray-700" for="ie-first-name">{{ __('storefront.first_name') }}</label>
                         <input @class([
                             'w-full px-3 py-2 border rounded-md text-sm transition-colors',
                             'border-red-500 focus:ring-red-500 focus:border-red-500 focus:ring-2' => $errors->has(
@@ -44,8 +43,7 @@
                         @enderror
                     </div>
                     <div class="flex-1 flex flex-col gap-1.5">
-                        <label class="text-sm font-medium text-gray-700" for="ie-last-name">Last
-                            Name</label>
+                        <label class="text-sm font-medium text-gray-700" for="ie-last-name">{{ __('storefront.last_name') }}</label>
                         <input @class([
                             'w-full px-3 py-2 border rounded-md text-sm transition-colors',
                             'border-red-500 focus:ring-red-500 focus:border-red-500 focus:ring-2' => $errors->has(
@@ -63,10 +61,10 @@
                 </div>
                 <div class="flex items-center gap-3 mt-2">
                     <button type="submit"
-                        class="px-4 py-2 theme-primary bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">Save</button>
+                        class="px-4 py-2 theme-primary bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">{{ __('storefront.save') }}</button>
                     <button type="button"
                         class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50 transition-colors"
-                        onclick="ieClose('name')">Cancel</button>
+                        onclick="ieClose('name')">{{ __('storefront.cancel') }}</button>
                 </div>
             </form>
         </div>
@@ -77,19 +75,19 @@
     <div class="px-6 py-5 border-b border-gray-100 last:border-0 flex flex-col md:flex-row gap-4"
         data-inline-field="email">
 
-        <div class="md:w-1/3 text-sm font-medium text-gray-700 md:mt-1">Contact Details</div>
+        <div class="md:w-1/3 text-sm font-medium text-gray-700 md:mt-1">{{ __('storefront.contact_details') }}</div>
 
         {{-- Display slot: shown by default --}}
         <div class="flex-1 text-sm text-gray-900 ie-display flex justify-between items-start w-full">
             <div>
                 <div id="ie-display-email" class="mt-1">{{ Auth::user()->email }}</div>
                 <div class="text-sm text-gray-500 mt-1">
-                    {{ \App\Support\CambodianPhoneNumber::format(Auth::user()->phone_number) ?: 'Phone not added' }}
+                    {{ \App\Support\CambodianPhoneNumber::format(Auth::user()->phone_number) ?: __('storefront.phone_not_added') }}
                 </div>
             </div>
             <button type="button"
                 class="text-sm font-medium text-indigo-600 hover:text-indigo-700 transition-colors mt-1"
-                onclick="ieOpen('email')">Edit</button>
+                onclick="ieOpen('email')">{{ __('storefront.edit') }}</button>
         </div>
 
         {{-- Editor slot: hidden by default --}}
@@ -101,8 +99,7 @@
                 <input type="hidden" name="inline_field" value="email">
                 <div class="w-full sm:max-w-md">
                     <div class="flex flex-col gap-1.5">
-                        <label class="text-sm font-medium text-gray-700" for="ie-email">Email
-                            Address</label>
+                        <label class="text-sm font-medium text-gray-700" for="ie-email">{{ __('storefront.email_address') }}</label>
                         <input @class([
                             'w-full px-3 py-2 border rounded-md text-sm transition-colors',
                             'border-red-500 focus:ring-red-500 focus:border-red-500 focus:ring-2' => $errors->has(
@@ -118,7 +115,7 @@
                         @enderror
                     </div>
                     <div class="flex flex-col gap-1.5 mt-4">
-                        <label class="text-sm font-medium text-gray-700" for="ie-phone-number">Phone Number</label>
+                        <label class="text-sm font-medium text-gray-700" for="ie-phone-number">{{ __('storefront.phone_number') }}</label>
                         <input @class([
                             'w-full px-3 py-2 border rounded-md text-sm transition-colors',
                             'border-red-500 focus:ring-red-500 focus:border-red-500 focus:ring-2' => $errors->has('phone_number'),
@@ -126,7 +123,7 @@
                         ]) id="ie-phone-number" type="tel" name="phone_number"
                             value="{{ old('phone_number', \App\Support\CambodianPhoneNumber::format(Auth::user()->phone_number)) }}"
                             autocomplete="tel" inputmode="numeric" maxlength="12" placeholder="012 345 678">
-                        <p class="text-xs text-gray-500">Optional. Cambodian numbers only (+855).</p>
+                        <p class="text-xs text-gray-500">{{ __('storefront.optional_cambodian_phone') }}</p>
                         <p data-phone-error class="text-xs text-red-500 mt-1" hidden></p>
                         @error('phone_number')
                             <p class="text-xs text-red-500 mt-1">{{ $message }}</p>
@@ -135,10 +132,10 @@
                 </div>
                 <div class="flex items-center gap-3 mt-2">
                     <button type="submit"
-                        class="px-4 py-2 theme-primary bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">Save</button>
+                        class="px-4 py-2 theme-primary bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-700 transition-colors">{{ __('storefront.save') }}</button>
                     <button type="button"
                         class="px-4 py-2 bg-white border border-gray-300 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-50 transition-colors"
-                        onclick="ieClose('email')">Cancel</button>
+                        onclick="ieClose('email')">{{ __('storefront.cancel') }}</button>
                 </div>
             </form>
         </div>

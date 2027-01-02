@@ -25,7 +25,7 @@
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
-                Back
+                {{ __('storefront.back') }}
             </a>
         </div>
 
@@ -38,13 +38,13 @@
                             decoding="async" width="800" height="600"
                             class="w-full h-full object-cover">
                     @else
-                        <span class="text-gray-400">No image available</span>
+                        <span class="text-gray-400">{{ __('storefront.no_image') }}</span>
                     @endif
 
                     {{-- Badges --}}
                     <div class="absolute top-4 left-4 flex flex-col gap-2">
                         @if ($product->is_on_sale)
-                            <span class="text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg bg-red-600 text-white">Sale</span>
+                            <span class="text-xs font-bold uppercase tracking-wide px-2.5 py-1 rounded-lg bg-red-600 text-white">{{ __('storefront.sale') }}</span>
                         @endif
                     </div>
                     
@@ -61,7 +61,7 @@
             <div class="flex flex-col">
                 <div class="mb-2">
                     <span class="text-sm capitalize tracking-wide text-[#3f3f46]">
-                        {{$product->category?->name}} / {{ $product->brand?->name ?? "Unknown"}}
+                        {{$product->category?->name}} / {{ $product->brand?->name ?? __('storefront.unknown')}}
                     </span>
                 </div>
                 
@@ -83,7 +83,7 @@
                 {{-- SPECS / COMPATIBILITY --}}
                 @if(($product->specifications && count($product->specifications) > 0) || $product->compatibleModels->count() > 0)
                     <div class="mb-8 p-5 bg-gray-50 rounded-2xl border border-gray-100">
-                        <h3 class="text-sm font-bold text-gray-900 capitalize tracking-wider mb-4">Specifications</h3>
+                        <h3 class="text-sm font-bold text-gray-900 capitalize tracking-wider mb-4">{{ __('storefront.specifications') }}</h3>
                         <dl class="space-y-3 text-sm">
                             @if($product->specifications)
                                 @foreach($product->specifications as $key => $val)
@@ -96,7 +96,7 @@
 
                             @if($product->compatibleModels->count() > 0)
                                 <div class="grid grid-cols-3 gap-4 mt-3 pt-3 border-t border-gray-200">
-                                    <dt class="font-medium text-gray-500">Compatible With</dt>
+                                    <dt class="font-medium text-gray-500">{{ __('storefront.compatible_with') }}</dt>
                                     <dd class="col-span-2 flex flex-wrap gap-1.5">
                                         @foreach($product->compatibleModels as $model)
                                             <a href="{{ route('compatibility.show', $model) }}"

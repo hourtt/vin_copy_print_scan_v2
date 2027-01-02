@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Http\Controllers\Api\CategoryController;
 use App\Models\Category;
+use App\Services\Catalog\LocalizedCatalogCache;
 use Illuminate\Support\Facades\Cache;
 
 class CategoryObserver
@@ -29,11 +30,11 @@ class CategoryObserver
      */
     private function flushCategoryCaches(Category $category): void
     {
-        Cache::forget(config('catalog.cache.keys.catalog_categories', 'catalog_categories_list'));
+        LocalizedCatalogCache::forget(config('catalog.cache.keys.catalog_categories', 'catalog_categories_list'));
         Cache::forget(config('catalog.cache.keys.homepage_curated', 'homepage_curated_products'));
-        Cache::forget(CategoryController::CACHE_KEY);
+        LocalizedCatalogCache::forget(CategoryController::CACHE_KEY);
 
         $prefix = (string) config('catalog.cache.keys.category_brands_prefix', 'category_brands_');
-        Cache::forget("{$prefix}{$category->id}");
+        LocalizedCatalogCache::forget("{$prefix}{$category->id}");
     }
 }

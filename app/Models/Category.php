@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Spatie\Translatable\HasTranslations;
 
 /**
  * @property int $id
@@ -38,7 +39,9 @@ use Illuminate\Support\Carbon;
  */
 class Category extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTranslations;
+
+    public array $translatable = ['name', 'description'];
 
     protected $fillable = [
         'name',
@@ -129,7 +132,13 @@ class Category extends Model
 
     public function resolveRouteBinding($value, $field = null)
     {
-        return $this->where('id', $value)->orWhere('slug', $value)->firstOrFail();
+        $query = $this->newQuery()->where('slug', $value);
+
+        if (ctype_digit((string) $value)) {
+            $query->orWhere('id', $value);
+        }
+
+        return $query->firstOrFail();
     }
 
     /**

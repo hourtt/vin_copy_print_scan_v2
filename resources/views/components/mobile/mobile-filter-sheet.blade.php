@@ -5,7 +5,7 @@
 
     <!-- Sheet Header -->
     <div class="flex items-center justify-between px-6 py-4 border-b border-[#dee2e6] mt-4">
-        <h2 class="text-xl font-bold text-[#212529]">Filters</h2>
+        <h2 class="text-xl font-bold text-[#212529]">{{ __('storefront.filters') }}</h2>
         <button type="button" class="text-[#6c757d] hover:text-[#212529] transition-colors p-1"
             onclick="document.getElementById('mobile-filter-sheet').classList.add('translate-y-full'); document.getElementById('mobile-filter-overlay').classList.add('opacity-0', 'pointer-events-none'); document.body.style.overflow = '';">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -20,7 +20,7 @@
         <form action="{{ route('product-catalog.index') }}" method="GET" id="mobile-filter-form">
             <!-- Category Filter -->
             <div class="mb-8">
-                <div class="text-sm font-bold text-[#212529] mb-4">Category</div>
+                <div class="text-sm font-bold text-[#212529] mb-4">{{ __('storefront.category') }}</div>
                 <div class="grid grid-cols-2 gap-3">
                     @foreach ($categories as $category)
                         <div class="relative">
@@ -38,18 +38,18 @@
 
             <!-- Price Range Filter -->
             <div class="mb-8">
-                <div class="text-sm font-bold text-[#212529] mb-4">Price Range</div>
+                <div class="text-sm font-bold text-[#212529] mb-4">{{ __('storefront.price_range') }}</div>
                 <div class="flex items-center gap-4">
                     <div class="relative flex-1">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6c757d] text-sm">$</span>
-                        <input type="number" name="min_price" id="filter-min-price" placeholder="Min"
+                        <input type="number" name="min_price" id="filter-min-price" placeholder="{{ __('storefront.min') }}"
                             value="{{ request('min_price') }}" min="10" step="10"
                             class="w-full pl-6 pr-2 py-2 border border-[#dee2e6] rounded text-sm focus:border-[#0056b3] focus:ring-1 focus:ring-[#0056b3] outline-none transition-colors">
                     </div>
                     <span class="text-[#6c757d] font-medium">-</span>
                     <div class="relative flex-1">
                         <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[#6c757d] text-sm">$</span>
-                        <input type="number" name="max_price" id="filter-max-price" placeholder="Max"
+                        <input type="number" name="max_price" id="filter-max-price" placeholder="{{ __('storefront.max') }}"
                             value="{{ request('max_price') }}" min="10" step="10"
                             class="w-full pl-6 pr-2 py-2 border border-[#dee2e6] rounded text-sm focus:border-[#0056b3] focus:ring-1 focus:ring-[#0056b3] outline-none transition-colors">
                     </div>
@@ -66,11 +66,11 @@
     <div class="px-6 py-4 border-t border-[#dee2e6] bg-white grid grid-cols-2 gap-4 pb-8">
         <button type="button" onclick="window.location.href='{{ route('product-catalog.index') }}'"
             class="w-full py-3 px-4 bg-white hover:bg-[#f8f9fa] border border-[#dee2e6] rounded-lg text-sm font-medium transition-colors text-[#212529] text-center shadow-sm">
-            Clear All
+            {{ __('storefront.clear_all') }}
         </button>
         <button type="submit" form="mobile-filter-form"
             class="w-full py-3 px-4 bg-[#212529] hover:bg-[#343a40] rounded-lg text-sm font-medium transition-colors cursor-pointer text-white">
-            Apply Filters
+            {{ __('storefront.apply_filters') }}
         </button>
     </div>
 </div>

@@ -17,7 +17,7 @@ class PrinterResource extends JsonResource
         return [
             'id' => $this->id,
             'brand_id' => $this->brand_id,
-            'brand' => $this->whenLoaded('brand'),
+            'brand' => $this->whenLoaded('brand', fn () => array_replace($this->brand->toArray(), ['name' => $this->brand->name])),
             'model_name' => $this->model_name,
             'slug' => $this->slug,
             'compatible_products' => ProductResource::collection($this->whenLoaded('compatibleProducts')),

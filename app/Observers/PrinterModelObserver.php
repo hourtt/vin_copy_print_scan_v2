@@ -3,7 +3,7 @@
 namespace App\Observers;
 
 use App\Models\PrinterModel;
-use Illuminate\Support\Facades\Cache;
+use App\Services\Catalog\LocalizedCatalogCache;
 
 class PrinterModelObserver
 {
@@ -19,6 +19,6 @@ class PrinterModelObserver
 
     private function flushPrinterCaches(): void
     {
-        Cache::forget('printer_brands_list');
+        LocalizedCatalogCache::forget('printer_brands_list');
     }
 }

@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'language' => 'ភាសា',
+    'home' => 'ទំព័រដើម',
+    'products' => 'ផលិតផល',
+    'printers' => 'ម៉ាស៊ីនបោះពុម្ព',
+    'toners' => 'ទឹកថ្នាំ Toner',
+    'ink_cartridges' => 'ប្រអប់ទឹកថ្នាំ',
+    'papers' => 'ក្រដាស',
+    'find_printer' => 'ស្វែងរកតាមម៉ាស៊ីនបោះពុម្ព',
+    'services' => 'សេវាកម្ម',
+    'catalog' => 'កាតាឡុក',
+    'profile' => 'ប្រវត្តិរូប',
+    'logout' => 'ចាកចេញ',
+    'sign_in' => 'ចូលគណនី',
+    'get_started' => 'ចាប់ផ្តើម',
+    'my_inquiries' => 'សំណួររបស់ខ្ញុំ',
+    'account_menu' => 'ម៉ឺនុយគណនី',
+    'toggle_menu' => 'បិទបើកម៉ឺនុយ',
+    'theme' => 'រូបរាងពណ៌',
+    'light_mode' => 'របៀបភ្លឺ',
+    'dark_mode' => 'របៀបងងឹត',
+    'cancel' => 'បោះបង់',
+    'logout_confirmation' => 'តើអ្នកប្រាកដថាចង់ចាកចេញមែនទេ?',
+];

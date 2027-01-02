@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'language' => '语言',
+    'home' => '首页',
+    'products' => '产品',
+    'printers' => '打印机',
+    'toners' => '碳粉',
+    'ink_cartridges' => '墨盒',
+    'papers' => '纸张',
+    'find_printer' => '按打印机查找',
+    'services' => '服务',
+    'catalog' => '产品目录',
+    'profile' => '个人资料',
+    'logout' => '退出登录',
+    'sign_in' => '登录',
+    'get_started' => '开始使用',
+    'my_inquiries' => '我的询价',
+    'account_menu' => '账户菜单',
+    'toggle_menu' => '切换菜单',
+    'theme' => '颜色主题',
+    'light_mode' => '浅色模式',
+    'dark_mode' => '深色模式',
+    'cancel' => '取消',
+    'logout_confirmation' => '确定要退出登录吗？',
+];

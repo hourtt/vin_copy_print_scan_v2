@@ -14,10 +14,23 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\HtmlString;
+use LaraZeus\SpatieTranslatable\Resources\Concerns\Translatable;
 
 class CategoryResource extends Resource
 {
+    use Translatable;
+
     protected static ?string $model = Category::class;
+
+    public static function getModelLabel(): string
+    {
+        return __('admin.resources.category.singular');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return __('admin.resources.category.plural');
+    }
 
     public static function getNavigationIcon(): string|BackedEnum|Htmlable|null
     {
