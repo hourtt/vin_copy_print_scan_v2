@@ -24,7 +24,7 @@ class BrandSeeder extends Seeder
         ];
 
         foreach ($brands as $brand) {
-            $brand['name'] = ['en' => $brand['name']];
+            // BrandForm and category pills use one shared name, not a locale map.
             Brand::firstOrCreate(['slug' => $brand['slug']], $brand);
         }
     }

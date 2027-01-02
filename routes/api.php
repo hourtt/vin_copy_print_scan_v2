@@ -3,10 +3,11 @@
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\PrinterController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Middleware\SetCatalogApiLocale;
 use Illuminate\Support\Facades\Route;
 
-// All public API endpoints are throttled (see AppServiceProvider::configureRateLimiting).
-Route::middleware(['throttle:api'])->group(function () {
+// Public catalog endpoints are throttled and accept an optional ?locale=en|km|zh_CN.
+Route::middleware(['throttle:api', SetCatalogApiLocale::class])->group(function () {
 
     // Categories
     Route::apiResource('/categories', CategoryController::class)->only(['index', 'show']);

@@ -29,7 +29,8 @@ class ProductsTable
                     ->label(__('admin.category')),
                 CatalogLabels::nameColumn('brand')
                     ->label(__('admin.brand')),
-                CatalogLabels::nameColumn()->label(__('admin.name')),
+                // ProductForm's shared title uses ordinary text search and sorting.
+                TextColumn::make('name')->label(__('admin.name'))->searchable()->sortable(),
                 TextColumn::make('slug')
                     ->label(__('admin.slug'))
                     ->searchable(),

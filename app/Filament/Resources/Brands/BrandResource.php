@@ -13,12 +13,10 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
-use LaraZeus\SpatieTranslatable\Resources\Concerns\Translatable;
 
+// Connects the Brand model to BrandForm and BrandsTable without a content locale.
 class BrandResource extends Resource
 {
-    use Translatable;
-
     protected static ?string $model = Brand::class;
 
     protected static ?int $navigationSort = 2;

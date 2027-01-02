@@ -75,7 +75,7 @@ return new class extends Migration
                 $using = $toJson
                     ? "CASE WHEN {$column} IS NOT NULL THEN json_build_object('en', {$column}) END"
                     : "{$column}->>'en'";
-                $definition = $toJson ? $blueprint->json($column) : ($column === 'name' ? $blueprint->string($column) : $blueprint->text($column));
+                $definition = $toJson ? $blueprint->jsonb($column) : ($column === 'name' ? $blueprint->string($column) : $blueprint->text($column));
                 $definition->nullable($column !== 'name')->using($using)->change();
             }
         });

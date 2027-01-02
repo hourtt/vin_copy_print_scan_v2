@@ -53,6 +53,21 @@ class CategoryPageTest extends TestCase
         $response3->assertStatus(200);
     }
 
+    // Exercise category-pills.blade.php on both stale and rebuilt cache entries.
+    public function test_brand_pills_keep_the_english_name_in_every_locale(): void
+    {
+        Product::factory()->create(['category_id' => $this->category->id, 'brand_id' => $this->brand->id]);
+
+        foreach (['en', 'km', 'zh_CN'] as $locale) {
+            $key = \App\Services\Catalog\LocalizedCatalogCache::key('category_brands_'.$this->category->id, $locale);
+            \Illuminate\Support\Facades\Cache::put($key, ['version' => 1, 'brands' => []], 60);
+            $this->withSession(['locale' => $locale]);
+            $label = 'data-cat="'.$this->brand->id.'">Brother</button>';
+            $this->get('/printers')->assertOk()->assertSee($label, false);
+            $this->get('/printers')->assertOk()->assertSee($label, false);
+        }
+    }
+
     public function test_unknown_category_returns_404(): void
     {
         $response = $this->get('/category/non-existent-category');

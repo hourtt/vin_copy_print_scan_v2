@@ -11,8 +11,10 @@ class CreateCategory extends CreateRecord
 {
     use CreatesEnglishContent, Translatable {
         CreatesEnglishContent::mountTranslatable insteadof Translatable;
-        CreatesEnglishContent::getTranslatableLocales insteadof Translatable;
+        CreatesEnglishContent::getUnvalidatedFormState insteadof Translatable;
         CreatesEnglishContent::updatingActiveLocale insteadof Translatable;
+        CreatesEnglishContent::updatedActiveLocale insteadof Translatable;
+        CreatesEnglishContent::beforeValidate insteadof Translatable;
     }
 
     protected static string $resource = CategoryResource::class;

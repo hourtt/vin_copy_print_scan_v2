@@ -58,7 +58,8 @@ class Product extends Model
 {
     use HasFactory, SoftDeletes, HasTranslations;
 
-    public array $translatable = ['name', 'description'];
+    // Product cards, products/show.blade.php, and API resources share the same English title.
+    public array $translatable = ['description'];
 
     protected $fillable = [
         'category_id',
@@ -208,7 +209,7 @@ class Product extends Model
         //  Search with wildcard escaping
         $query->when(
             $filters['search'] ?? null,
-            fn (Builder $q, string $search) => LocalizedColumn::search($q, 'products.name', '%'.LocalizedColumn::escapeSearch($search).'%'),
+            fn (Builder $q, string $search) => LocalizedColumn::search($q, 'products.name', '%'.LocalizedColumn::escapeSearch($search).'%', translated: false),
         );
 
         // 1. Filter by product ID
@@ -349,7 +350,7 @@ class Product extends Model
 
         static::creating(function ($product) {
             if (empty($product->slug)) {
-                $product->slug = Str::slug($product->getTranslation('name', 'en', false) ?: $product->name);
+                $product->slug = Str::slug($product->name);
             }
         });
 
