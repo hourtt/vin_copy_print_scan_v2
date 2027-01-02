@@ -112,6 +112,85 @@ class ProductApiTest extends TestCase
         $this->assertNotEmpty($response->json('data'));
     }
 
+    // ProductListResource keeps shared names while localizing the nested category.
+    public function test_catalog_api_search_returns_english_product_and_brand_names_in_each_locale(): void
+    {
+        $this->category->setTranslations('name', ['en' => 'Toners', 'km' => 'ប្រអប់ទឹកថ្នាំ', 'zh_CN' => '墨粉盒'])->save();
+        Product::factory()->create([
+            'category_id' => $this->category->id,
+            'brand_id' => $this->brand->id,
+            'name' => 'HP LaserJet 12A',
+        ]);
+
+        foreach (['en' => 'Toners', 'km' => 'ប្រអប់ទឹកថ្នាំ', 'zh_CN' => '墨粉盒'] as $locale => $category) {
+            $this->getJson('/api/products?search=LaserJet&locale='.$locale)
+                ->assertOk()
+                ->assertJsonPath('data.0.name', 'HP LaserJet 12A')
+                ->assertJsonPath('data.0.brand.name', 'HP')
+                ->assertJsonPath('data.0.category.name', $category);
+        }
+    }
+
+    public function test_api_products_index_returns_null_brand_when_brand_is_missing(): void
+    {
+        $product = Product::create([
+            'category_id' => $this->category->id,
+            'brand_id' => null,
+            'name' => 'Unbranded paper',
+            'slug' => 'unbranded-paper',
+            'price' => 10.00,
+            'stock' => 5,
+        ]);
+
+        $response = $this->getJson('/api/products');
+        $response->assertOk();
+
+        $row = collect($response->json('data'))->firstWhere('id', $product->id);
+        $this->assertNotNull($row);
+        $this->assertNull($row['brand_id']);
+        $this->assertNull($row['brand']);
+    }
+
+    public function test_api_product_locale_is_query_scoped_and_does_not_leak(): void
+    {
+        Category::create([
+            'name' => ['en' => 'English toners', 'km' => 'ខ្មែរ', 'zh_CN' => '中文'],
+            'slug' => 'localized-toners',
+            'sort_order' => 2,
+        ]);
+
+        $response = $this->getJson('/api/categories?locale=km')->assertOk();
+        $this->assertSame('ខ្មែរ', collect($response->json('data'))->firstWhere('slug', 'localized-toners')['name']);
+
+        $response = $this->getJson('/api/categories?locale=zh_CN')->assertOk();
+        $this->assertSame('中文', collect($response->json('data'))->firstWhere('slug', 'localized-toners')['name']);
+
+        $response = $this->getJson('/api/categories')->assertOk();
+        $this->assertSame('English toners', collect($response->json('data'))->firstWhere('slug', 'localized-toners')['name']);
+
+        $this->assertSame('en', app()->getLocale());
+    }
+
+    public function test_api_categories_cache_is_isolated_by_requested_locale(): void
+    {
+        Category::create([
+            'name' => ['en' => 'English cached', 'km' => 'ខ្មែរ cached'],
+            'slug' => 'localized-cache-test',
+            'sort_order' => 2,
+        ]);
+
+        $response = $this->getJson('/api/categories?locale=km')->assertOk();
+        $this->assertSame('ខ្មែរ cached', collect($response->json('data'))->firstWhere('slug', 'localized-cache-test')['name']);
+
+        $response = $this->getJson('/api/categories?locale=en')->assertOk();
+        $this->assertSame('English cached', collect($response->json('data'))->firstWhere('slug', 'localized-cache-test')['name']);
+    }
+
+    public function test_api_rejects_unsupported_locale_on_product_index(): void
+    {
+        $this->getJson('/api/products?locale=fr')->assertUnprocessable();
+    }
+
     public function test_api_categories_index(): void
     {
         $response = $this->getJson('/api/categories');

@@ -36,7 +36,7 @@ class ProductListResource extends JsonResource
                 'slug' => $this->category->slug,
             ]),
             'brand_id' => $this->brand_id,
-            'brand' => $this->whenLoaded('brand', fn () => [
+            'brand' => $this->whenLoaded('brand', fn () => $this->brand === null ? null : [
                 'id' => $this->brand->id,
                 'name' => $this->brand->name,
                 'slug' => $this->brand->slug,
